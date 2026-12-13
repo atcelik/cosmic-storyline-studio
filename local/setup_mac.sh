@@ -15,15 +15,24 @@ echo "== 1/6 Homebrew packages: ffmpeg, espeak-ng, uv"
 brew install ffmpeg espeak-ng uv
 
 echo "== 2/6 Gaia Sky and Blender (3D scenes)"
-if [[ -d "/Applications/Gaia Sky.app" ]] || command -v gaiasky >/dev/null; then echo "Gaia Sky already installed"
+if [[ -d "/Applications/Gaia Sky.app" || -d "$HOME/Applications/Gaia Sky.app" ]] || command -v gaiasky >/dev/null; then
+  echo "Gaia Sky already installed"
 else
-  brew tap gaiasky/homebrew https://codeberg.org/gaiasky/homebrew && brew install gaiasky \
-    || echo "Gaia Sky could not be installed by Homebrew: download the macOS dmg from gaiasky.space (see the guide). Without it, 3D shots use Blender."
+  # Gaia Sky's Homebrew tap is a third-party tap that Homebrew asks you to trust by hand, so it is not used here.
+  echo "Gaia Sky is not installed yet. Install it by hand (guide, Gaia Sky step):"
+  echo "  1) on https://gaiasky.space open Downloads and get the macOS (Apple Silicon) .dmg"
+  echo "  2) drag Gaia Sky to Applications, open it once (right-click > Open if macOS warns),"
+  echo "     download 'Base data' in its dataset manager, then quit it."
+  echo "  Until then, 3D shots use Blender."
 fi
 if [[ -d /Applications/Blender.app ]]; then echo "Blender already installed"; else brew install --cask blender; fi
 
 echo "== 3/6 Python 3.12 environment (.venv) and packages"
-uv venv -p 3.12 .venv
+if [[ -x .venv/bin/python ]] && .venv/bin/python -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12))'; then
+  echo ".venv already exists (Python 3.12), keeping it"
+else
+  uv venv --clear -p 3.12 .venv
+fi
 uv pip install --python .venv/bin/python -r local/requirements-mac.txt
 
 echo "== 4/6 mflux (FLUX.2 klein text-to-image on the Mac GPU)"

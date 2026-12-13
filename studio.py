@@ -63,7 +63,7 @@ def doctor(_a=None):
     say(f"  {ok(bl)} Blender           {bl[0] if bl else 'blender.org > Download > macOS Apple Silicon; yoksa CPU 3D (space3d) kullanılır'}")
     import gaiasky_shot, celestia_shot
     ga = gaiasky_shot.find_app(st.get("gaiasky", {}))
-    say(f"  {ok(ga)} Gaia Sky          {ga or 'brew install gaiasky (rehber, adım 2); yoksa 3D sahneler Blender ile çekilir'}")
+    say(f"  {ok(ga)} Gaia Sky          {ga or 'gaiasky.space > Downloads > macOS dmg (rehber); yoksa 3D sahneler Blender ile çekilir'}")
     try:
         import py4j  # noqa: F401
         pj = True
