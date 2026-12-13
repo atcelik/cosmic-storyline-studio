@@ -30,7 +30,15 @@ def studio_cfg():
     if not p.exists():
         shutil.copy(ROOT / "studio.example.json", p)
         say("studio.json yoktu, studio.example.json'dan kopyalandı.")
-    return load_json(p)
+    return merge(load_json(ROOT / "studio.example.json"), load_json(p))
+
+
+def merge(base, over):
+    """Settings: studio.example.json fills in what an older studio.json does not have yet (e.g. new sections)."""
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = merge(base[k], v) if isinstance(v, dict) and isinstance(base.get(k), dict) else v
+    return out
 
 
 def run(cmd, what, fatal=True):
@@ -53,9 +61,18 @@ def doctor(_a=None):
     from blender_run import find_blender
     bl = find_blender(st.get("three_d", {}).get("blender_path"))
     say(f"  {ok(bl)} Blender           {bl[0] if bl else 'blender.org > Download > macOS Apple Silicon; yoksa CPU 3D (space3d) kullanılır'}")
-    import celestia_shot
-    ca = celestia_shot.find_app(st.get("celestia", {}))
-    say(f"  {ok(ca)} Celestia          {ca or 'celestiaproject.space > Download > macOS; yoksa 3D sahneler Blender ile çekilir'}")
+    import gaiasky_shot, celestia_shot
+    ga = gaiasky_shot.find_app(st.get("gaiasky", {}))
+    say(f"  {ok(ga)} Gaia Sky          {ga or 'brew install gaiasky (rehber, adım 2); yoksa 3D sahneler Blender ile çekilir'}")
+    try:
+        import py4j  # noqa: F401
+        pj = True
+    except Exception:
+        pj = False
+    say(f"  {ok(pj)} py4j (Gaia Sky)   {'' if pj else 'pip install py4j'}")
+    if st.get("celestia", {}).get("opt_in", False):
+        ca = celestia_shot.find_app(st.get("celestia", {}))
+        say(f"  {ok(ca)} Celestia          {ca or 'açık ama bulunamadı; studio.json > celestia > enabled: false yapın'}")
     es = shutil.which("espeak-ng"); say(f"  {ok(es)} espeak-ng         {es or 'brew install espeak-ng (Kokoro için)'}")
     try:
         import kokoro  # noqa: F401
@@ -312,12 +329,11 @@ def visuals(ep_dir, st, cfg, a):
     save_json(ep_json, ep)
 
     # 4) 3D scenes (one clip per group of shots, exactly as long as those shots)
-    #    order: Celestia (window open on the Mac, real planets and moons) -> Blender -> CPU renderer (space3d)
+    #    order: Gaia Sky (real planets, moons and Gaia star sky, driven from Python) -> [Celestia, only if switched on]
+    #           -> Blender -> CPU renderer (space3d)
     from blender_run import find_blender, render_blender, render_space3d
     from scenes import blender_spec, space3d_spec
-    import celestia_shot
     td = st.get("three_d", {})
-    cel = st.get("celestia", {})
     groups = {}
     for s in ep["shots"]:
         g = s["visual"].get("gen", {})
@@ -326,55 +342,91 @@ def visuals(ep_dir, st, cfg, a):
     if groups:
         renderer = td.get("renderer", "auto")
         bl = None if renderer == "space3d" else find_blender(td.get("blender_path"))
-        cel_ok = cel.get("enabled", True) and renderer in ("auto", "celestia") and celestia_shot.find_app(cel) is not None
-        names = (["Celestia"] if cel_ok else []) + (["Blender"] if bl else []) + ([] if bl else ["CPU (space3d)"])
+        live = live_3d_sources(st, renderer)          # [(name, module, cfg)] tried before Blender, in order
+        names = [n for n, _, _ in live] + (["Blender"] if bl else ["CPU (space3d)"])
         say(f"\n== 3D sahneler ({len(groups)} klip; sıra: {' > '.join(names)})")
         if renderer == "blender" and not bl:
             sys.exit("studio.json'da renderer=blender ama Blender bulunamadı (three_d.blender_path).")
+        sessions = {}
         credits = set()
-        for n, (gid, G) in enumerate(sorted(groups.items())):
-            secs = sum(T[s["id"]]["dur"] - T[s["id"]]["trans_d"] for s in G["shots"]) + 1.0
-            out = assets / f"3d_{gid}.mp4"
-            body = G["gen"]["body"]
-            r_cfg = {"fps": cfg["fps"], "width": cfg["width"] // (2 if a.draft else 1),
-                     "height": cfg["height"] // (2 if a.draft else 1), "engine": td.get("engine", "EEVEE"),
-                     "samples": td.get("samples", 64) // (4 if a.draft else 1)}
-            spec, credit, real = blender_spec(body, G["gen"]["move"], secs, ROOT / "textures", r_cfg, seed=n,
-                                              allow_download=td.get("download_textures", True), log=say)
-            key = json.dumps(spec, sort_keys=True)
-            kf = out.with_suffix(".key")
-            cached = out.exists() and kf.exists() and json.loads(kf.read_text()).get("spec") == key
-            used = json.loads(kf.read_text()).get("renderer") if cached else None
-            if not cached:
-                want_cel = celestia_shot.supported(body) and (cel_ok or (G["gen"].get("renderer") == "celestia"
-                                                                          and celestia_shot.find_app(cel)))
-                if want_cel:
-                    try:
-                        celestia_shot.render(spec, body, out, cel, log=say)
-                        used = "celestia"
-                    except celestia_shot.CelestiaError as e:
-                        say(f"  UYARI: Celestia çekimi olmadı ({e}). Bu klip ve bu çalıştırmadaki diğer 3D klipler Blender (yoksa CPU) ile yapılacak.")
-                        cel_ok = False
-                        G["gen"].pop("renderer", None)
-                if not used:
-                    if bl:
-                        render_blender(spec, out, bl, log=say)
-                        used = "blender"
-                    else:
-                        render_space3d(space3d_spec(spec), out, a.draft, log=say)
-                        used = "space3d"
-                kf.write_text(json.dumps({"spec": key, "renderer": used}))
-            if used == "celestia":
-                credit = celestia_shot.CREDIT
-            credits.add(credit)
-            for k, s in enumerate(G["shots"]):
-                s["visual"]["file"] = f"assets/{out.name}"
-                s["visual"]["texture_credit"] = credit
-                if k:
-                    s["visual"]["continue"] = True
+        try:
+            for n, (gid, G) in enumerate(sorted(groups.items())):
+                secs = sum(T[s["id"]]["dur"] - T[s["id"]]["trans_d"] for s in G["shots"]) + 1.0
+                out = assets / f"3d_{gid}.mp4"
+                body = G["gen"]["body"]
+                r_cfg = {"fps": cfg["fps"], "width": cfg["width"] // (2 if a.draft else 1),
+                         "height": cfg["height"] // (2 if a.draft else 1), "engine": td.get("engine", "EEVEE"),
+                         "samples": td.get("samples", 64) // (4 if a.draft else 1)}
+                spec, credit, real = blender_spec(body, G["gen"]["move"], secs, ROOT / "textures", r_cfg, seed=n,
+                                                  allow_download=td.get("download_textures", True), log=say)
+                key = json.dumps(spec, sort_keys=True)
+                kf = out.with_suffix(".key")
+                cached = out.exists() and kf.exists() and json.loads(kf.read_text()).get("spec") == key
+                used = json.loads(kf.read_text()).get("renderer") if cached else None
+                if not cached:
+                    want = G["gen"].get("renderer")             # [GAIASKY:] / [CELESTIA:] tag: that source first
+                    order = sorted(live, key=lambda x: x[0].lower().replace(" ", "") != want)
+                    if want == "celestia" and not any(x[0] == "Celestia" for x in order):
+                        import celestia_shot
+                        if celestia_shot.find_app(st.get("celestia", {})):
+                            order = [("Celestia", celestia_shot, st.get("celestia", {}))] + order
+                    for name, mod, mcfg in order:
+                        if not mod.supported(body):
+                            continue
+                        try:
+                            extra = {}
+                            if hasattr(mod, "Session"):          # Gaia Sky: one connection for the whole run
+                                if name not in sessions:
+                                    sessions[name] = mod.Session(mcfg, log=say)
+                                extra["session"] = sessions[name]
+                            mod.render(spec, body, out, mcfg, log=say, **extra)
+                            used = name.lower().replace(" ", "")
+                            break
+                        except getattr(mod, "MissingBody", ()) as e:    # only this body is missing: keep the program
+                            say(f"  {name}: {e}; bu klip başka kaynakla çekilecek")
+                        except Exception as e:   # GaiaSkyError / CelestiaError / anything unexpected
+                            say(f"  UYARI: {name} çekimi olmadı ({e}). Bu çalıştırmadaki 3D klipler bundan sonra "
+                                f"{'Blender' if bl else 'CPU'} ile yapılacak.")
+                            live = [x for x in live if x[0] != name]
+                    if not used:
+                        if bl:
+                            render_blender(spec, out, bl, log=say)
+                            used = "blender"
+                        else:
+                            render_space3d(space3d_spec(spec), out, a.draft, log=say)
+                            used = "space3d"
+                    kf.write_text(json.dumps({"spec": key, "renderer": used}))
+                credit = SOURCE_CREDITS().get(used, credit)
+                credits.add(credit)
+                for k, s in enumerate(G["shots"]):
+                    s["visual"]["file"] = f"assets/{out.name}"
+                    s["visual"]["texture_credit"] = credit
+                    if k:
+                        s["visual"]["continue"] = True
+        finally:
+            for s_ in sessions.values():
+                s_.close()
         save_json(ep_json, ep)
         for c in sorted(credits):
             say(f"  doku kaynağı: {c}")
+
+
+def SOURCE_CREDITS():
+    import celestia_shot, gaiasky_shot
+    return {"gaiasky": gaiasky_shot.CREDIT, "celestia": celestia_shot.CREDIT}
+
+
+def live_3d_sources(st, renderer="auto"):
+    """3D programs tried before Blender, in order. Gaia Sky is on by default; Celestia only when switched on."""
+    import celestia_shot, gaiasky_shot
+    out = []
+    gs, cel = st.get("gaiasky", {}), st.get("celestia", {})
+    if renderer in ("auto", "gaiasky") and gs.get("enabled", True) and gaiasky_shot.find_app(gs):
+        out.append(("Gaia Sky", gaiasky_shot, gs))
+    if renderer == "celestia" or (renderer == "auto" and cel.get("opt_in", False)):
+        if celestia_shot.find_app(cel):
+            out.append(("Celestia", celestia_shot, cel))
+    return out
 
 
 def _too_small(path, min_w):

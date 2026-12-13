@@ -299,3 +299,120 @@ def test_find_tool_looks_in_local_bin(tmp_path, monkeypatch):
     f = b / "mflux-generate-flux2"; f.write_text("#!/bin/sh\n"); f.chmod(0o755)
     assert image_gen.find_tool("mflux-generate-flux2") == str(f)
     assert image_gen.find_tool("/x/y") == "/x/y"
+
+
+# ---------------------------------------------------------------- Gaia Sky (fake APIv2 gateway in Java, real Py4J)
+import gaiasky_shot  # noqa: E402
+import shutil, socket, time  # noqa: E402
+
+
+def _free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture(scope="module")
+def fake_gaiasky_classes(tmp_path_factory):
+    pytest.importorskip("py4j")
+    jars = sorted(Path(sys.prefix, "share", "py4j").glob("py4j*.jar"))
+    if not (jars and shutil.which("javac") and shutil.which("java")):
+        pytest.skip("needs Java (javac) and the py4j jar")
+    d = tmp_path_factory.mktemp("fakegs")
+    subprocess.run(["javac", "-cp", str(jars[-1]), "-d", str(d), str(ROOT / "tests" / "fake_gaiasky" / "FakeGaiaSky.java")],
+                   check=True)
+    return f"{d}{os.pathsep}{jars[-1]}"
+
+
+def _start_fake(cp, tmp_path, lag=False):
+    port = _free_port()
+    log = tmp_path / "saved.txt"
+    p = subprocess.Popen(["java", "-cp", cp, "FakeGaiaSky", str(port), str(log)] + (["lag"] if lag else []))
+    for _ in range(100):
+        if gaiasky_shot._port_open(port):
+            break
+        time.sleep(0.1)
+    return p, port, log
+
+
+def _gs_spec(duration=0.5):
+    sp, _, _ = scenes.blender_spec("saturn", "orbit", duration, ROOT / "textures",
+                                   {"fps": 30, "width": 320, "height": 180}, allow_download=False, log=lambda *a: None)
+    return sp
+
+
+@pytest.mark.parametrize("lag", [False, True])
+def test_gaiasky_films_every_pose_once(fake_gaiasky_classes, tmp_path, lag):
+    p, port, log = _start_fake(fake_gaiasky_classes, tmp_path, lag)
+    try:
+        sp = _gs_spec()
+        cfg = {"port": port, "warmup": 0.0}
+        out = gaiasky_shot.render(sp, "saturn", tmp_path / "3d_g01.mp4", cfg, log=lambda *a: None)
+    finally:
+        p.kill()
+    probe = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
+                            "stream=width,height,nb_read_frames", "-of", "csv=p=0", str(out)], capture_output=True, text=True)
+    assert probe.stdout.strip() == "320,180,15"
+    # the frames kept are exactly the planned poses, in order
+    saved = [list(map(float, l.split()[1:])) for l in log.read_text().splitlines()]
+    want = gaiasky_shot.poses_km(sp, [1.0e9, 2.0e7, 9.0e8], 58232.0, [0, 0, 0])
+    kept = saved[1:16] if len(saved) >= 17 else saved[:15]
+    assert len(saved) in (16, 17)
+    for got, (pos, _, _) in zip(kept, want):
+        assert np.allclose(got, pos, rtol=1e-9)
+    assert not (tmp_path / "_3d_g01_gaiasky").exists()          # frames cleaned up
+
+
+def test_gaiasky_missing_body_only_skips_that_clip(fake_gaiasky_classes, tmp_path):
+    p, port, _ = _start_fake(fake_gaiasky_classes, tmp_path)
+    try:
+        cfg = {"port": port, "warmup": 0.0}
+        s = gaiasky_shot.Session(cfg, log=lambda *a: None)
+        try:
+            with pytest.raises(gaiasky_shot.MissingBody):
+                gaiasky_shot.render(_gs_spec(), "titan", tmp_path / "t.mp4", cfg, log=lambda *a: None, session=s)
+            out = gaiasky_shot.render(_gs_spec(0.2), "enceladus", tmp_path / "e.mp4", cfg, log=lambda *a: None, session=s)
+            assert out.exists()                              # the same connection keeps working
+        finally:
+            s.close()
+    finally:
+        p.kill()
+
+
+def test_gaiasky_not_installed_is_an_error_not_a_hang(tmp_path, monkeypatch):
+    pytest.importorskip("py4j")
+    monkeypatch.setattr(gaiasky_shot, "MAC_APPS", [])
+    monkeypatch.setenv("PATH", "/nonexistent")
+    with pytest.raises(gaiasky_shot.GaiaSkyError):
+        gaiasky_shot.Session({"port": _free_port()}, log=lambda *a: None)
+
+
+def test_gaiasky_camera_looks_at_body_and_keeps_sun_side():
+    sp = _gs_spec(1.0)
+    c, r = [5.0e8, 1.0e6, -3.0e8], 60000.0
+    poses = gaiasky_shot.poses_km(sp, c, r, [0, 0, 0])
+    assert len(poses) == 30
+    for pos, d, u in poses:
+        assert abs(np.linalg.norm(d) - 1) < 1e-9 and abs(np.dot(d, u)) < 1e-9
+        dist = np.linalg.norm(np.subtract(pos, c))
+        assert 1.2 * r < dist < 50 * r                       # outside the planet, not lost in space
+    # the planned sun side (spec["sun"]) is turned toward the real Sun
+    co, si = gaiasky_shot.turn(sp, c, [0, 0, 0])
+    x, _, z = sp["sun"]
+    lit = np.array([x * co + z * si, -x * si + z * co])
+    real = -np.array([c[0], c[2]])
+    assert np.dot(lit, real) / np.linalg.norm(lit) / np.linalg.norm(real) > 0.999
+
+
+def test_gaiasky_first_then_blender_and_tag():
+    sys.path.insert(0, str(ROOT))
+    import studio
+    st = {"gaiasky": {"launch": ["true"]}, "celestia": {"launch": ["true"]}}
+    assert [n for n, _, _ in studio.live_3d_sources(st)] == ["Gaia Sky"]          # Celestia is off unless switched on
+    st["celestia"]["enabled"] = True                      # an old studio.json: still off
+    assert [n for n, _, _ in studio.live_3d_sources(st)] == ["Gaia Sky"]
+    st["celestia"]["opt_in"] = True
+    assert [n for n, _, _ in studio.live_3d_sources(st)] == ["Gaia Sky", "Celestia"]
+    assert studio.live_3d_sources(st, "blender") == []
+    ep = planner.plan("TITLE: t\nQUESTION: q\n# A\nSaturn rules the outer solar system. [GAIASKY: saturn orbit]\n", "x", {})
+    assert ep["shots"][0]["visual"]["gen"]["renderer"] == "gaiasky"

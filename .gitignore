@@ -13,3 +13,4 @@ config.local.json
 textures/
 episodes/demo*/
 episodes/*/assets/_*_frames/
+episodes/*/assets/_*_gaiasky/

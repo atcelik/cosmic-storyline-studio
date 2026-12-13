@@ -5,5 +5,6 @@ pillow
 soundfile
 kokoro>=0.9.4        # narration voice (am_michael); downloads the 82M model on first use
 torch                 # used by Kokoro and the depth model; on Apple Silicon it runs on the Mac GPU (MPS)
+py4j                  # talks to Gaia Sky (3D shots)
 transformers          # Depth Anything V2 Small for the 2.5D motion of AI images
 pytest

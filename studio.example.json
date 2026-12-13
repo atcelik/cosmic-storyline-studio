@@ -28,9 +28,12 @@
                 "name": "Wan 2.2 TI2V 5B via ComfyUI"}
   },
 
-  "three_d": {"renderer": "auto", "blender_path": null, "engine": "EEVEE", "samples": 64, "download_textures": true},
+  "three_d": {"renderer": "auto", "_renderer": "auto | gaiasky | celestia | blender | space3d", "blender_path": null, "engine": "EEVEE", "samples": 64, "download_textures": true},
 
-  "celestia": {"enabled": true, "app": "/Applications/Celestia.app", "screenshot_dirs": [], "warmup": 4.0,
+  "gaiasky": {"enabled": true, "app": null, "port": 25333, "flags": ["--skip-welcome"], "start_timeout": 240,
+              "warmup": 3.0, "seconds_per_frame": 2.0},
+
+  "celestia": {"opt_in": false, "_opt_in": "true = try Celestia after Gaia Sky (Mac app asks Run script? per shot)", "app": "/Applications/Celestia.app", "screenshot_dirs": [], "warmup": 4.0,
                "first_frame_timeout": 120, "seconds_per_frame": 2.0},
 
   "nasa": {"search": true, "candidates": 4, "good_width": 1920},

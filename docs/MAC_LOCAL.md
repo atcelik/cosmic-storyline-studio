@@ -10,20 +10,21 @@ script.txt ─► studio.py new ─► episode.json + plan.txt ─► studio.py 
                      NASA search (get_assets + apply_bundle) ── not found ─► AI image (or 3D if AI is off)
                      AI image (mflux FLUX.2 klein 4B) ─► 2.5D depth move (local/depth_video.py) ─► clip
                      [AI-VIDEO] (opt-in) ─► ComfyUI workflow (e.g. Wan 2.2 TI2V 5B) ─► clip, slowed to fit
-                     3D group ─► Celestia (window open, CELX script + screenshots) ─► Blender ─► scripts/space3d.py (CPU) ─► clip
+                     3D group ─► Gaia Sky (Py4J, frame output) ─► [Celestia, opt-in] ─► Blender ─► scripts/space3d.py (CPU) ─► clip
 ```
 
 | File | Role |
 |---|---|
 | `studio.py` | `doctor`, `new`, `make`, `all`; caching, parallel render (`--jobs`), Turkish console messages |
-| `local/planner.py` | script text with optional `[NASA:] [NASA-VIDEO:] [3D:] [AI:] [AI-VIDEO:] [FILE:]` tags → shots |
+| `local/planner.py` | script text with optional `[NASA:] [NASA-VIDEO:] [3D:] [GAIASKY:] [CELESTIA:] [AI:] [AI-VIDEO:] [FILE:]` tags → shots |
 | `local/image_gen.py` | text-to-image: `mflux` (default), `drawthings` (HTTP API), `comfyui`, `placeholder` (tests) |
 | `local/depth_video.py` | image-to-video by depth parallax (Depth Anything V2 Small on MPS, or a brightness heuristic) |
 | `local/comfy.py` | ComfyUI API client (upload, queue, poll, download) for real AI video |
 | `local/scenes.py`, `local/textures.py` | 3D presets (approach, orbit, flyby, rise, pullback, drift), planet maps, star sky |
 | `local/blender_scene.py`, `local/blender_run.py` | Blender scene from JSON, resumable PNG frames → mp4 |
-| `local/celestia_shot.py` | CELX script per 3D shot (paused time, labels off, camera path turned so the planned sun side faces the real Sun, one screenshot per frame), opened with `open -a Celestia`; screenshots collected, cropped to 16:9, joined; any failure → Blender |
-| `local/camera_path.py` | constant-speed Catmull-Rom camera path shared by Blender and Celestia |
+| `local/gaiasky_shot.py` | first 3D source: connects to Gaia Sky's Py4J gateway (starts the app with `--skip-welcome` if needed), stops the clock, hides labels/orbits/grids, parks a camera runnable that sets one pose per frame (same presets as Blender, planet radius from Gaia Sky, sun side turned to the real Sun) while frame output (advanced mode, video size) saves the frames into `episodes/<ep>/assets/_3d_gNN_gaiasky/`; joined with ffmpeg. A body Gaia Sky lacks goes to the next source for that clip only; any other failure → Blender for the rest of the run |
+| `local/celestia_shot.py` | optional (`celestia.opt_in` or a `[CELESTIA:]` tag): CELX script per 3D shot (paused time, labels off, camera path turned so the planned sun side faces the real Sun, one screenshot per frame), opened with `open -a Celestia`; screenshots collected, cropped to 16:9, joined; any failure → Blender |
+| `local/camera_path.py` | constant-speed Catmull-Rom camera path shared by Gaia Sky, Blender and Celestia |
 | `local/ambient.py` | own-work ambient music bed when no music file is set |
 | `studio.example.json` | settings template (copy to `studio.json`) · `config.local.json` Mac fonts |
 
@@ -36,7 +37,14 @@ script.txt ─► studio.py new ─► episode.json + plan.txt ─► studio.py 
   `textures/<body>.jpg` win; a procedural stand-in is used (and named) when neither exists.
 
 ## Status (2026-12-13, build sandbox x86_64 Linux, 4 cores)
-- TESTED: `tests/test_local.py` (17 pass; the Celestia script runs under Lua 5.5 (lupa) against a mock CELX API, and the Celestia
+- Gaia Sky (added after the Mac run, 2026-12-13): TESTED against a fake APIv2 gateway written in Java
+  (`tests/fake_gaiasky/FakeGaiaSky.java`, real Py4J 0.10.9.9 both ways, camera runnable called back every frame, frame output
+  starting on the same or the next frame): every planned pose saved once, mp4 frame count exact, missing body only skips
+  that clip, not-installed is an error not a hang, and a full `studio.py all --draft` run where the studio itself starts the
+  fake and films all 3 clips through it; with a Gaia Sky that never answers, the run falls back to the next 3D source.
+  NOT TESTED: real Gaia Sky (its download is blocked here): whether `--skip-welcome` skips the welcome screen, which moons
+  the base data holds, how fast frames are saved on the M1 Pro, the look of the frames.
+- Earlier: `tests/test_local.py` (now 25: 24 pass + the Blender clip test, which runs where `bpy` or Blender exists; the Celestia script runs under Lua 5.5 (lupa) against a mock CELX API, and the Celestia
   collector/encoder and its timeout fallback run with a fake app; planner, body detection, validator on a planned episode, 3D specs, depth clip,
   mflux command template with a stub, ComfyUI round trip and Draw Things against fake servers, Blender clip through the
   `bpy` 5.0.1 module with Cycles CPU). Two end-to-end draft runs of `examples/ornek_senaryo.txt` (placeholder images,

@@ -15,8 +15,9 @@ Script format (plain text, what you ask ChatGPT for; tags are optional):
   # Title | because-line      starts a chapter (the line after | is the "but/therefore" link; optional)
   [NASA: words]                real NASA photo found by search (REAL_PHOTO); [NASA-VIDEO: words] for footage
   [3D: body move]              3D scene, e.g. [3D: saturn flyby]; moves: approach orbit flyby rise pullback drift
-                               (filmed in Celestia when it is installed and knows the body, else Blender)
-  [CELESTIA: body move]        the same, but always try Celestia first
+                               (filmed in Gaia Sky when it is installed and knows the body, else Blender)
+  [GAIASKY: body move]         the same, but always try Gaia Sky first
+  [CELESTIA: body move]        the same, but try Celestia first (optional; switch it on in studio.json)
   [AI: prompt]                 text-to-image + 2.5D camera move (AI_GENERATED, disclosed)
   [AI-VIDEO: prompt]           real AI video through ComfyUI (slow; only if switched on in studio.json)
   [FILE: assets/x.jpg]         your own file; add a class after a comma: [FILE: assets/sky.mov, OUR_CGI]
@@ -27,7 +28,7 @@ from pathlib import Path
 
 from textures import BODIES, bodies_in, find_body
 
-TAG = re.compile(r"\[(NASA-VIDEO|NASA|3D|CELESTIA|AI-VIDEO|AI|FILE)\s*:\s*([^\]]+)\]", re.I)
+TAG = re.compile(r"\[(NASA-VIDEO|NASA|3D|GAIASKY|CELESTIA|AI-VIDEO|AI|FILE)\s*:\s*([^\]]+)\]", re.I)
 
 TERMS = [  # things the NASA library knows well; longest first so "black hole" wins over "hole"
     "james webb", "webb telescope", "hubble", "jwst", "cassini", "voyager", "juno", "galileo probe", "new horizons",
@@ -160,9 +161,9 @@ def plan(text, ep_id, studio, cfg_tts=None):
                 body = named or last_body or chapter_body
                 if named:
                     last_body = named
-                kind, arg = (tag if (tag and (k == 0 or tag[0] in ("3D", "CELESTIA"))) else (None, None))
-                force_celestia = kind == "CELESTIA"
-                if force_celestia:
+                kind, arg = (tag if (tag and (k == 0 or tag[0] in ("3D", "GAIASKY", "CELESTIA"))) else (None, None))
+                force_renderer = kind.lower() if kind in ("GAIASKY", "CELESTIA") else None
+                if force_renderer:
                     kind = "3D"
                 if kind in ("AI", "AI-VIDEO") and not ai_on:        # AI switched off: let the mix choose instead
                     kind, arg = None, None
@@ -197,8 +198,8 @@ def plan(text, ep_id, studio, cfg_tts=None):
                         if not arg or not any(m in arg.lower() for m in ("approach", "orbit", "flyby", "rise", "pullback", "drift")):
                             tmove = MOVE_CYCLE[group_n % len(MOVE_CYCLE)]
                         group = {"group": f"g{group_n:02d}", "body": tbody, "move": tmove}
-                        if force_celestia:
-                            group["renderer"] = "celestia"
+                        if force_renderer:
+                            group["renderer"] = force_renderer
                     shot["visual"] = {"type": "video", "source_class": "OUR_CGI", "credit": "Our 3D visualization",
                                       "file": f"assets/3d_{group['group']}.mp4",
                                       "gen": {"kind": "3d", **group}}
