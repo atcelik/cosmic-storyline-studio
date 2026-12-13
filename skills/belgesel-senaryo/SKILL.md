@@ -25,7 +25,8 @@ The owner (Ahmet) writes in Turkish. Talk to him in Turkish; the script itself i
    alone. Read the page itself, not a search snippet. Note every number with the page it came from. A fact you
    cannot find on a reliable free page does not go into the script.
 3. **Write** `senaryo.txt` in the format below.
-4. **Check.** Run `python3 skills/belgesel-senaryo/check_script.py senaryo.txt` from the repo root. Fix every
+4. **Check.** Run `python3 skills/belgesel-senaryo/check_script.py senaryo.txt` (add `--short` for a 1–2 minute
+   sample) from the repo root. Fix every
    FAIL; fix WARNs unless there is a reason (say it). Re-run until it passes.
 5. **Deliver** the file and a short Turkish note: word count, estimated minutes, visual shares, and any fact you
    kept with a softer wording because the source was not exact.
@@ -83,6 +84,10 @@ Shares over the whole script: about half `[3D:]`, about half `[NASA:]`/`[NASA-VI
 | Hooks | ~25 %, 50 %, 75 % | A reveal, a scale comparison or a surprising sourced number. |
 | Earth connection | after the main evidence | Why this matters for life on Earth, for us. |
 | Answer | by ~90 % | What we know, what we don't, one new question. Close in ≤ 10 s. The opening image or question returns; the last sentence is a meaning, not a number. |
+
+**Short sample or YouTube Short (1–2 minutes):** 100–300 words (about 110 for one minute), 1–3 chapters,
+2–4 pauses, at least one `[TEXT:]`; everything else stays the same (one question, a comparison for each big
+number, the opening image returns at the end, sources at the end). Check it with `--short`.
 
 Spines: **scale journey** (near → far, Xverse style), **timeline** (then → now → next), **evidence investigation**
 (clue → test → result). Pick one and say which in the plan.

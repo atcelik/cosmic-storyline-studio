@@ -284,6 +284,8 @@ def plan(text, ep_id, studio, cfg_tts=None):
                     shot["visual"] = {"type": "video" if vid else "still", "file": f, "source_class": cls,
                                       "credit": "FILL IN: credit" if cls not in ("OUR_CGI", "AI_GENERATED") else "Our own material",
                                       "source_url": "FILL IN: source page", "credit_verified": False}
+                    if vid and shots and shots[-1]["visual"].get("file") == f:
+                        shot["visual"]["continue"] = True      # same clip as the shot before: pick up where it stopped
                     used["real"] += 1
                 if pause:
                     shot["pause_after"] = pause

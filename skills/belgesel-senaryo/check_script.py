@@ -1,5 +1,6 @@
 """Check a Cosmic Storyline senaryo.txt against the belgesel-senaryo rules.
-Usage (from the repo root): python3 skills/belgesel-senaryo/check_script.py senaryo.txt
+Usage (from the repo root): python3 skills/belgesel-senaryo/check_script.py senaryo.txt [--short]
+--short: a sample or Short of about 1-2 minutes (100-300 words, 1-3 chapters, 2-4 pauses)
 Prints FAIL / WARN lines and a summary; exit code 1 when anything FAILs."""
 import re, sys
 from pathlib import Path
@@ -16,7 +17,9 @@ HYPE = ["incredible", "incredibly", "mind-blowing", "mind blowing", "shocking", 
 KNOWN = re.compile(r"\[(NASA-VIDEO|NASA|3D|CELESTIA|AI-VIDEO|AI|FILE|PAUSE|TEXT)\b", re.I)
 
 
-def main(path):
+def main(path, short=False):
+    want_words, want_ch, want_p, want_min = ((100, 300), (1, 3), (2, 4), (0.8, 2.5)) if short else \
+        ((1200, 1400), (6, 8), (6, 10), (9.0, 13.0))
     text = Path(path).read_text(encoding="utf-8")
     fails, warns = [], []
     F, W = fails.append, warns.append
@@ -33,7 +36,7 @@ def main(path):
             F(f"unknown tag {m.group(0)[:40]} (no markers next to claims; sources go in SOURCES)")
 
     chs = sc["chapters"]
-    if not 6 <= len(chs) <= 8: W(f"{len(chs)} chapters (want 6-8)")
+    if not want_ch[0] <= len(chs) <= want_ch[1]: W(f"{len(chs)} chapters (want {want_ch[0]}-{want_ch[1]})")
     words, vis, n_lines, pauses, texts = 0, {}, 0, 0, 0
     for i, ch in enumerate(chs, 1):
         if len(ch["title"].split()) > 5: W(f"chapter {i} title over 5 words: {ch['title']}")
@@ -61,7 +64,9 @@ def main(path):
             if re.search(r"\bsubscribe\b", low): W("subscribe call: only if the owner asked for it in this video")
             if re.search(r"\bin this video\b", low): W(f"'in this video': {line[:60]}")
 
-    if not 1200 <= words <= 1400: (F if not 1000 <= words <= 1600 else W)(f"{words} narration words (want 1,200-1,400)")
+    lo, hi = want_words
+    if not lo <= words <= hi:
+        (F if not lo * 0.8 <= words <= hi * 1.15 else W)(f"{words} narration words (want {lo:,}-{hi:,})")
     tagged = sum(vis.values()) or 1
     ai = vis.get("AI", 0) + vis.get("AI-VIDEO", 0)
     td = vis.get("3D", 0) + vis.get("CELESTIA", 0)
@@ -70,21 +75,22 @@ def main(path):
     elif ai / tagged > 0.20: W(f"AI lines {ai / tagged:.0%} (aim at most 20 %)")
     if td / tagged > 0.6: W(f"3D lines {td / tagged:.0%} (keep about half)")
     if real / tagged < 0.3: W(f"real NASA lines {real / tagged:.0%} (keep about half)")
-    if not 6 <= pauses <= 10: W(f"{pauses} pauses (want 6-10)")
-    if texts < 3: W(f"{texts} on-screen texts (about one per chapter)")
+    if not want_p[0] <= pauses <= want_p[1]: W(f"{pauses} pauses (want {want_p[0]}-{want_p[1]})")
+    if texts < (1 if short else 3): W(f"{texts} on-screen texts (about one per chapter)")
 
     ep = planner.plan(text, "check", {"image": {"backend": "mflux"}})
     est = build_timeline(ep, load_config())["total"] / 60
-    if not 9.0 <= est <= 13.0: W(f"estimated {est:.1f} min (want about 11)")
+    if not want_min[0] <= est <= want_min[1]: W(f"estimated {est:.1f} min (want {want_min[0]}-{want_min[1]})")
 
     for x in fails: print("FAIL ", x)
     for x in warns: print("WARN ", x)
     print(f"\n{words} words, {len(chs)} chapters, {n_lines} lines, {len(ep['shots'])} shots, about {est:.1f} min. "
-          f"Visuals: 3D {td}, NASA {real}, AI {ai} ({ai / tagged:.0%}). Pauses {pauses}, on-screen texts {texts}, "
+          f"Visuals: 3D {td}, NASA/file {real}, AI {ai} ({ai / tagged:.0%}). Pauses {pauses}, on-screen texts {texts}, "
           f"sources {len(sc['sources'])}.")
     print("Result:", "FAIL" if fails else "PASS", f"({len(fails)} fails, {len(warns)} warnings)")
     return 1 if fails else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    sys.exit(main(args[0], short="--short" in sys.argv))

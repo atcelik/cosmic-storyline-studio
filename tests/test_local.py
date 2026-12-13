@@ -78,6 +78,13 @@ def test_pause_lengthens_the_shot():
     assert abs(with_p - build_timeline(ep, cfg)["shots"][0]["dur"] - 1.2) < 1e-6
 
 
+def test_same_file_clip_continues():
+    txt = "# A\nFirst line here. [FILE: assets/a.mp4, OUR_CGI]\nSecond line here. [FILE: assets/a.mp4, OUR_CGI]\n" \
+          "Third line here. [FILE: assets/b.mp4, OUR_CGI]\n"
+    s = planner.plan(txt, "t", {"image": {"backend": "none"}})["shots"]
+    assert [x["visual"].get("continue", False) for x in s] == [False, True, False]
+
+
 def test_pause_value_is_clamped():
     _, p, _ = planner.marks("A fact. [PAUSE: 9] Next. [PAUSE: 0,1]")
     assert p == {2: 3.0, 3: 0.3}
