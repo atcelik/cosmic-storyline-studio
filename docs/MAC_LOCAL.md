@@ -54,3 +54,9 @@ script.txt ─► studio.py new ─► episode.json + plan.txt ─► studio.py 
   Kokoro voice; Depth Anything model; NASA search from this machine (network blocked, fallback path tested);
   Solar System Scope downloads; Blender EEVEE (needs a GPU); `local/setup_mac.sh`; real Celestia (whether
   `open -a Celestia shot.celx` runs the script, where it saves screenshots, label/flag names in that version).
+
+## Shorts (owner request 2026-12-13)
+`FORMAT: shorts` near the top of the script, or `--shorts` on `new`/`all`, sets `episode.format` to 1080x1920 with
+burned-in captions (3 words). Everything is made upright, not cropped from 16:9: AI pictures are generated portrait,
+depth clips, Gaia Sky, Blender and space3d render at 9:16 with the lens on the long side (same framing as the wide
+version). validate.py checks 15-60 s (`retention.shorts_target_min/max`). Example: `examples/ornek_shorts.txt`.

@@ -391,7 +391,8 @@ def render(spec, body, out_mp4, cfg=None, log=print, session=None):
                 pass                                    # a key this version does not know
         overlays = hide_overlays(s)
         lens = float(spec["camera"].get("lens", 35))
-        vfov = math.degrees(2 * math.atan(math.tan(math.atan(18.0 / lens)) * H / W))
+        tl = 18.0 / lens                          # lens on the long side (as Blender), so 9:16 keeps the framing
+        vfov = math.degrees(2 * math.atan(tl if H >= W else tl * H / W))
         s.do("free camera", lambda a: a.camera.free_mode())
         s.do("field of view", lambda a: a.camera.set_fov(float(vfov)))
         p0, d0, u0 = poses[0]

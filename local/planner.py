@@ -21,6 +21,7 @@ Script format (plain text, what you ask ChatGPT for; tags are optional):
   [AI: prompt]                 text-to-image + 2.5D camera move (AI_GENERATED, disclosed)
   [AI-VIDEO: prompt]           real AI video through ComfyUI (slow; only if switched on in studio.json)
   [FILE: assets/x.jpg]         your own file; add a class after a comma: [FILE: assets/sky.mov, OUR_CGI]
+  FORMAT: shorts               (optional, near the top) vertical 9:16 YouTube Short, 1080x1920, captions burned in
   SOURCES:                     everything after this line is ignored (keep ChatGPT's source list there)
 Untagged sentences get a visual automatically, mixed by the shares in studio.json ("mix")."""
 import json, re, urllib.request
@@ -77,17 +78,19 @@ def terms_in(text):
 
 def parse(text):
     """-> dict(title, question, chapters=[{title, because, lines:[(text, tag|None)]}])"""
-    title, question, chapters = "", "", []
+    title, question, fmt, chapters = "", "", "", []
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
             continue
         if re.match(r"(SOURCES|KAYNAKLAR)\s*:?\s*$", line, re.I):   # the source list at the end is not narration
             break
-        m = re.match(r"(TITLE|QUESTION)\s*:\s*(.+)", line, re.I)
+        m = re.match(r"(TITLE|QUESTION|FORMAT)\s*:\s*(.+)", line, re.I)
         if m:
-            if m.group(1).upper() == "TITLE": title = m.group(2).strip()
-            else: question = m.group(2).strip()
+            k, val = m.group(1).upper(), m.group(2).strip()
+            if k == "TITLE": title = val
+            elif k == "QUESTION": question = val
+            else: fmt = val.lower()
             continue
         if line.startswith("#"):
             t, _, because = line.lstrip("#").partition("|")
@@ -99,7 +102,7 @@ def parse(text):
         clean = TAG.sub("", line).strip()
         if clean:
             chapters[-1]["lines"].append((clean, (tag.group(1).upper(), tag.group(2).strip()) if tag else None))
-    return {"title": title, "question": question, "chapters": [c for c in chapters if c["lines"]]}
+    return {"title": title, "question": question, "format": fmt, "chapters": [c for c in chapters if c["lines"]]}
 
 
 def ask_llm(llm, chapter, vo):
@@ -235,4 +238,18 @@ def plan(text, ep_id, studio, cfg_tts=None):
           "beats": beats, "shots": shots}
     if shots and shots[-1].get("transition_out"):
         shots[-1]["transition_out"] = {"type": "cut"}
+    if (studio.get("format") or sc.get("format") or "").startswith(("short", "9:16", "vertical", "dikey")):
+        apply_shorts(ep)
+    return ep
+
+
+SHORTS = {"name": "shorts", "width": 1080, "height": 1920}
+
+
+def apply_shorts(ep):
+    """Vertical 9:16 YouTube Short: rendered natively at 1080x1920 (not cropped from 16:9), with burned-in captions
+    a few words at a time (render.py), and the Shorts length check (validate.py)."""
+    ep["format"] = dict(SHORTS)
+    ep["burn_captions"] = True
+    ep["caption_words"] = 3
     return ep

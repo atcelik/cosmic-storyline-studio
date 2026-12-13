@@ -127,8 +127,11 @@ def main():
     if ep.get("music") is None: W_("no music bed defined")
     tot = tl["total"]
     print(f"Estimated runtime: {tot/60:.1f} min ({len(shots)} shots, avg {tot/len(shots):.1f}s/shot)")
-    if not (R["target_min"] <= tot <= R["target_max"]):
-        W_(f"runtime {tot:.0f}s outside target {R['target_min']}-{R['target_max']}s")
+    lo, hi = R["target_min"], R["target_max"]
+    if (ep.get("format") or {}).get("name") == "shorts":
+        lo, hi = R.get("shorts_target_min", 15), R.get("shorts_target_max", 60)
+    if not (lo <= tot <= hi):
+        W_(f"runtime {tot:.0f}s outside target {lo}-{hi}s")
     if a.assets:
         check_assets(ep, base, cfg, T)
     finish()

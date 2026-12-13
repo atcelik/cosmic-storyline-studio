@@ -127,6 +127,8 @@ def new(a):
     shutil.copy(a.script, ep_dir / "script.txt")
     if a.no_ai:
         st.setdefault("image", {})["backend"] = "none"
+    if getattr(a, "shorts", False):
+        st["format"] = "shorts"
     ep = plan(text, a.episode, st)
     music = _music(st, ep_dir)
     if music:
@@ -138,7 +140,10 @@ def new(a):
         k = s["visual"].get("gen", {}).get("kind") or ("nasa" if s["visual"].get("search_query") else "file")
         kinds[k] = kinds.get(k, 0) + 1
     est = build_timeline(ep, load_config())["total"]
-    say(f"Plan hazır: {len(ep['shots'])} çekim, yaklaşık {est / 60:.1f} dk. Dağılım: {kinds}")
+    fmt = " | dikey 9:16 Shorts (1080x1920)" if ep.get("format", {}).get("name") == "shorts" else ""
+    say(f"Plan hazır: {len(ep['shots'])} çekim, yaklaşık {est / 60:.1f} dk ({est:.0f} sn). Dağılım: {kinds}{fmt}")
+    if fmt and est > 60:
+        say("UYARI: Shorts için 60 saniyeyi geçiyor; senaryoyu kısaltın (YouTube 3 dakikaya kadar Shorts kabul eder, ama 60 sn altı önerilir).")
     say(f"Okumak için: {ep_dir / 'plan.txt'}   Sonraki adım: python studio.py make {a.episode}")
 
 
@@ -187,6 +192,10 @@ def make(a):
     ep_json = ep_dir / "episode.json"
     if not ep_json.exists():
         sys.exit(f"{ep_json} yok. Önce: python studio.py new {a.episode} --script senaryo.txt")
+    fmt = load_json(ep_json).get("format") or {}
+    cfg["width"], cfg["height"] = int(fmt.get("width", cfg["width"])), int(fmt.get("height", cfg["height"]))
+    if fmt:
+        say(f"Biçim: {fmt.get('name', '')} {cfg['width']}x{cfg['height']}")
     if a.no_ai:
         st.setdefault("image", {})["backend"] = "none"
     only = a.only
@@ -280,7 +289,10 @@ def visuals(ep_dir, st, cfg, a):
     from image_gen import STYLE, build_prompt, generate
     from depth_video import get_depth, render as depth_render
     import cv2
-    icfg = st.get("image", {})
+    icfg = dict(st.get("image", {}))
+    if cfg["height"] > cfg["width"]:                    # vertical video: generate the AI picture upright too
+        w0, h0 = int(icfg.get("width", 1536)), int(icfg.get("height", 864))
+        icfg["width"], icfg["height"] = min(w0, h0), max(w0, h0)
     mot = st.get("ai_motion", {"mode": "depth"})
     vid = st.get("ai_video", {})
     vid_left = int(vid.get("max_shots", 3))
@@ -393,7 +405,7 @@ def visuals(ep_dir, st, cfg, a):
                             render_blender(spec, out, bl, log=say)
                             used = "blender"
                         else:
-                            render_space3d(space3d_spec(spec), out, a.draft, log=say)
+                            render_space3d({**space3d_spec(spec), "size": [cfg["width"], cfg["height"]]}, out, a.draft, log=say)
                             used = "space3d"
                     kf.write_text(json.dumps({"spec": key, "renderer": used}))
                 credit = SOURCE_CREDITS().get(used, credit)
@@ -513,6 +525,7 @@ def main():
         if name in ("new", "all"):
             p.add_argument("--script", required=True)
             p.add_argument("--replan", action="store_true")
+            p.add_argument("--shorts", action="store_true", help="dikey 9:16 YouTube Shorts (1080x1920)")
         if name in ("make", "all"):
             p.add_argument("--draft", action="store_true")
             p.add_argument("--jobs", type=int, default=0)

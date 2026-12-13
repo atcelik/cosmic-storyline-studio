@@ -26,6 +26,8 @@
     "hook_min_shots": 2,
     "target_min": 540,
     "target_max": 780,
+    "shorts_target_min": 15,
+    "shorts_target_max": 60,
     "max_same_transition_run": 3,
     "max_hold_run": 1,
     "max_cgi_share": 0.6,

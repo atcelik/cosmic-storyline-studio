@@ -84,7 +84,10 @@ def space3d_spec(bspec):
         body["rings"] = {"texture": b["rings"]["texture"], "inner": b["rings"]["inner"], "outer": b["rings"]["outer"]}
     if b.get("atmosphere"):
         body["atmosphere"] = b["atmosphere"]
-    return {"duration": bspec["duration"], "fov": round(2 * math.degrees(math.atan(18 / cam.get("lens", 35))), 1),
+    t = 18 / cam.get("lens", 35)                       # lens on the long side, as Blender does (sensor fit auto)
+    w, h = bspec.get("width", 16), bspec.get("height", 9)
+    hfov = 2 * math.degrees(math.atan(t if w >= h else t * w / h))
+    return {"duration": bspec["duration"], "fov": round(hfov, 1),
             "seed": 3, "motion": "linear", "sun": bspec["sun"],
             "stars": {"count": 9000, "near": 3000, "far": 30000},
             "camera": {"pos": [[c * S for c in p] for p in cam["pos"]],

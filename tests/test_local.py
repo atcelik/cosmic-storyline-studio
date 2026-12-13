@@ -443,3 +443,22 @@ def test_gaiasky_found_by_other_names_or_running(tmp_path, monkeypatch):
     assert gaiasky_shot.find_app({}) == str(vol / "Gaia Sky 4.0.1.app")
     monkeypatch.setattr(gaiasky_shot, "_running", lambda: True)          # found by its process, no connection made
     assert gaiasky_shot.find_app({}) == "running"
+
+
+# ---------------------------------------------------------------- 9:16 Shorts (owner request 2026-12-13)
+def test_shorts_format_from_script_or_flag():
+    txt = "TITLE: t\nQUESTION: q\nFORMAT: shorts\n# A\nSaturn rules the outer solar system. [3D: saturn orbit]\n"
+    ep = planner.plan(txt, "x", {})
+    assert ep["format"] == {"name": "shorts", "width": 1080, "height": 1920} and ep["burn_captions"]
+    ep2 = planner.plan(txt.replace("FORMAT: shorts\n", ""), "x", {"format": "shorts"})
+    assert ep2["format"]["height"] == 1920
+    assert "format" not in planner.plan(txt.replace("FORMAT: shorts\n", ""), "x", {})
+
+
+def test_vertical_3d_keeps_the_framing():
+    sp, _, _ = scenes.blender_spec("saturn", "orbit", 1.0, ROOT / "textures", {"fps": 30, "width": 540, "height": 960},
+                                   allow_download=False, log=lambda *a: None)
+    wide, _, _ = scenes.blender_spec("saturn", "orbit", 1.0, ROOT / "textures", {"fps": 30, "width": 960, "height": 540},
+                                     allow_download=False, log=lambda *a: None)
+    # the long side keeps the lens: the vertical frame's width sees what the wide frame's height sees
+    assert scenes.space3d_spec(sp)["fov"] < scenes.space3d_spec(wide)["fov"]
