@@ -9,9 +9,8 @@ Read these before any task: `docs/PIPELINE.md`, `docs/RETENTION_STANDARD.md`, `d
 
 ## Non-negotiable rules
 1. **Free only.** No paid APIs, no paid licences, no paid assets. If something needs payment, stop and say so.
-2. **No generative-AI imagery or video.** Visuals are real NASA/ESA/ESO/JAXA archive material, labelled
-   scientific visualizations, or our own programmatic graphics. AI is used for scripting only. (Narration is a synthetic voice and is disclosed in the description.)
-3. **Every shot has a `source_class`** (on screen it appears only in the small source line of the fading top-left chapter card; corner labels are never used — owner rule 2026-11-22) (REAL_PHOTO, REAL_VIDEO, PROCESSED_DATA, SCIENTIFIC_CGI, ARTIST_CONCEPT, OUR_CGI). Never present a visualization, concept art or simulation as a real photograph.
+2. **Generative AI only when labelled.** Real NASA/ESA/ESO/JAXA material comes first. Since 2026-12-13 (owner request, local Mac studio) AI images/video are allowed only as `source_class: AI_GENERATED` (disclosed in the description by `meta.py`, validator warns above `retention.max_ai_share`). Never present an AI image as a photograph. (Narration is a synthetic voice and is disclosed in the description.)
+3. **Every shot has a `source_class`** (on screen it appears only in the small source line of the fading top-left chapter card; corner labels are never used — owner rule 2026-11-22) (REAL_PHOTO, REAL_VIDEO, PROCESSED_DATA, SCIENTIFIC_CGI, ARTIST_CONCEPT, OUR_CGI, AI_GENERATED). Never present a visualization, concept art or simulation as a real photograph.
 4. **Every factual claim and number needs a source** in `claims[]`. Do not invent facts, figures, quotes or asset IDs. If unsure, mark `verified:false` and tell the owner.
 5. **Licences are checked per asset.** `credit_verified` is only set to true after reading the item's own page. Never claim NASA/ESA endorsement.
 6. **Camera: documentary, never a slideshow.** Constant-speed motion so the camera is still moving at every cut (`look.motion: linear`), a barely visible float (`look.float`, ≤ 0.004), hard cuts by default, dissolves only for a change of time or place. No shake, no `zoompan`. `strength` ≤ 0.12. Parallax (`camera.parallax`) only on a single body on black space (`layer: body`); never on limb/plume photos or ringed planets (it tears them).
@@ -48,3 +47,6 @@ End every task with: **Done** (what exists, file paths) · **Verified** (command
 ## Layout
 `config.json` settings · `scripts/` pipeline · `episodes/epNN/episode.json` the contract · `episodes/epNN/assets/` media ·
 `episodes/epNN/build/` generated output (never edit by hand) · `docs/` standards and decision log.
+
+## Local Mac studio
+On the owner's Mac the whole chain runs with `python studio.py all epNN --script senaryo.txt` (see `docs/MAC_LOCAL.md`). Same gates apply: report the draft (G3) before the final render unless the owner said "run everything".

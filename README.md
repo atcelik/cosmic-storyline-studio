@@ -7,3 +7,5 @@ All tools are free/open source.
 Quick start (Ubuntu): `bash scripts/setup_server.sh` → `make smoke` → write/receive `episodes/ep01/episode.json` →
 follow the gates in `AGENTS.md`. Give `AGENTS.md` to your coding agent as the project instruction file.
 Status of what is and isn't tested: `docs/DECISIONS.md` (bottom section).
+
+Local Mac (Apple Silicon): `bash local/setup_mac.sh` once, then `python studio.py all ep02 --script senaryo.txt`. Details: `docs/MAC_LOCAL.md`.

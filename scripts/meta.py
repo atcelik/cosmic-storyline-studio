@@ -52,14 +52,21 @@ def main():
     seen = set()
     for s in ep["shots"]:
         v = s["visual"]
-        if v["source_class"] == "OUR_CGI": continue
+        if v["source_class"] in SELF_MADE: continue
         key = (v.get("credit"), v.get("source_url"))
         if key in seen: continue
         seen.add(key)
         lines.append(f"- [{v['source_class']}] {v.get('credit')} — {v.get('source_url')}")
+    for tc in sorted({s["visual"].get("texture_credit") for s in ep["shots"] if s["visual"].get("texture_credit")}):
+        lines.append(f"- [3D visualization] {tc}")
     m = ep.get("music")
     if m: lines.append(f"- Music: {m.get('credit','?')} ({m.get('license','?')})")
-    lines += ["", "NOTES",
+    ai = sorted({s["visual"].get("generator", "a local text-to-image model") for s in ep["shots"]
+                 if s["visual"].get("source_class") == "AI_GENERATED"})
+    lines += ["", "NOTES"]
+    if ai:
+        lines.append(f"Some illustrative images were generated with AI ({', '.join(ai)}); they are not photographs.")
+    lines += [
               "Some visuals are scientific visualizations, artist's concepts or illustrations; they are labelled on screen.",
               f"Narration: synthetic voice ({ep.get('voice', {}).get('engine', cfg['tts']['engine'])}).",
               "Not endorsed by NASA, ESA or any agency."]

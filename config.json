@@ -28,7 +28,8 @@
     "target_max": 780,
     "max_same_transition_run": 3,
     "max_hold_run": 1,
-    "max_cgi_share": 0.6
+    "max_cgi_share": 0.6,
+    "max_ai_share": 0.35
   },
   "assets": {
     "still_min_width_error": 1280,
@@ -52,7 +53,8 @@
   "label_classes": [
     "SCIENTIFIC_CGI",
     "ARTIST_CONCEPT",
-    "OUR_CGI"
+    "OUR_CGI",
+    "AI_GENERATED"
   ],
   "label_credit": false,
   "look": {
@@ -67,7 +69,8 @@
     "PROCESSED_DATA": "PROCESSED DATA",
     "SCIENTIFIC_CGI": "SCIENTIFIC VISUALIZATION",
     "ARTIST_CONCEPT": "ARTIST'S CONCEPT",
-    "OUR_CGI": "ILLUSTRATION / SIMULATION"
+    "OUR_CGI": "ILLUSTRATION / SIMULATION",
+    "AI_GENERATED": "AI-GENERATED IMAGE"
   },
   "corner_labels": false,
   "brand": "COSMIC STORYLINE",

@@ -51,3 +51,14 @@
 ## 2026-11-22 (late): Shorts
 - Owner asked for Shorts cut from EP01 without losing picture quality. Not a crop of the 16:9 master (that would upscale ~1.8x): the Short is rendered natively at 1080x1920 (`episode.format`), 3D flights re-rendered vertically (`spec.size`, vertical field of view kept), photos cropped from the high-resolution originals or framed whole on black.
 - Shorts get burned-in captions (`burn_captions`, 3 words at a time, timed to the real voice-over) and only reuse lines of the approved script. Built by `episodes/ep01/build_short.py`.
+
+## 2026-12-13 — local Mac studio (owner request)
+- Owner moved to a MacBook Pro 14" M1 Pro (16 GB) and asked for a fully automatic, local pipeline with real images, animations,
+  effects/camera moves, Blender, Celestia, text-to-image, image-to-video and text-to-video.
+- Added `studio.py` + `local/` (see `docs/MAC_LOCAL.md`). Script text with optional tags is planned automatically into episode.json.
+- Rule change: generative AI is allowed as `AI_GENERATED` only, disclosed in the description, capped by a validator warning (35 %).
+- Image-to-video default is a 2.5D depth camera move (seconds per clip). Real local video models were measured by others at
+  20–25 min per second of footage (Wan 2.2 5B / SkyReels 1.3B on a 16 GB Mac mini M4) and over an hour for 2 s of Wan 2.2 14B
+  on a 64 GB M1 Max; so `[AI-VIDEO]` through ComfyUI is opt-in, max 3 shots per episode, and slowed to fit the shot.
+- Celestia is not in the automatic path: it has no headless render mode. Blender covers the 3D shots.
+- Status: see `docs/MAC_LOCAL.md` (tested in a Linux sandbox; nothing run on macOS yet).

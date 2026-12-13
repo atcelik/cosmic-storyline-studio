@@ -322,7 +322,7 @@ def caption_overlay(text, W, H, fpath):
 
 
 SOURCE_WORD = {"REAL_PHOTO": "Photo", "REAL_VIDEO": "Footage", "PROCESSED_DATA": "Processed data",
-               "SCIENTIFIC_CGI": "Scientific visualization", "ARTIST_CONCEPT": "Artist's concept", "OUR_CGI": "Illustration"}
+               "SCIENTIFIC_CGI": "Scientific visualization", "ARTIST_CONCEPT": "Artist's concept", "OUR_CGI": "Illustration", "AI_GENERATED": "AI image"}
 
 
 def card_overlay(card, shot, W, H, cfg):

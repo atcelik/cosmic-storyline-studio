@@ -19,7 +19,7 @@ for s in ep["shots"]:
     if not a.all and s["id"] not in want:
         continue
     v = s["visual"]
-    if v.get("source_class") != "OUR_CGI" and v.get("file") and not v.get("credit_verified"):
+    if v.get("source_class") not in ("OUR_CGI", "AI_GENERATED") and v.get("file") and not v.get("credit_verified"):
         print(f"{s['id']}  credit: {v.get('credit')}\n      page:   {v.get('source_url')}")
         if a.yes: v["credit_verified"] = True
         n += 1

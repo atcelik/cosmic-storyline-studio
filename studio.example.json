@@ -1,0 +1,38 @@
+{
+  "_help": "Copy to studio.json and edit. Shares in 'mix' are for untagged sentences only; tags in the script always win.",
+  "mix": {"real": 0.5, "3d": 0.3, "ai": 0.2},
+
+  "voice": {"engine": "kokoro", "voice": "am_michael", "speed": 1.0},
+
+  "image": {
+    "backend": "mflux",
+    "width": 1536,
+    "height": 864,
+    "mflux": {
+      "model": "Runpod/FLUX.2-klein-4B-mflux-4bit",
+      "steps": 4,
+      "name": "FLUX.2 [klein] 4B via mflux",
+      "command": ["mflux-generate-flux2", "--model", "{model}", "--prompt", "{prompt}", "--width", "{width}",
+                  "--height", "{height}", "--steps", "{steps}", "--seed", "{seed}", "--output", "{output}"]
+    },
+    "drawthings": {"url": "http://127.0.0.1:7860", "steps": 8},
+    "comfyui": {"url": "http://127.0.0.1:8188", "workflow": "workflows/image_api.json"}
+  },
+
+  "ai_motion": {"mode": "depth", "depth": "auto", "strength": 0.07, "parallax": 0.022},
+
+  "ai_video": {
+    "enabled": false,
+    "max_shots": 3,
+    "comfyui": {"url": "http://127.0.0.1:8188", "workflow": "workflows/wan22_i2v_api.json", "timeout_min": 240,
+                "name": "Wan 2.2 TI2V 5B via ComfyUI"}
+  },
+
+  "three_d": {"renderer": "auto", "blender_path": null, "engine": "EEVEE", "samples": 64, "download_textures": true},
+
+  "nasa": {"search": true},
+
+  "music": {"file": null, "credit": "", "license": "", "gain_db": -20, "generate": true},
+
+  "llm": {"enabled": false, "url": "http://127.0.0.1:11434", "model": "qwen2.5:7b"}
+}

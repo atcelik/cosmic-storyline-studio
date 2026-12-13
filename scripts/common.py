@@ -4,7 +4,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SOURCE_CLASSES = {"REAL_PHOTO", "REAL_VIDEO", "PROCESSED_DATA", "SCIENTIFIC_CGI", "ARTIST_CONCEPT", "OUR_CGI"}
+SOURCE_CLASSES = {"REAL_PHOTO", "REAL_VIDEO", "PROCESSED_DATA", "SCIENTIFIC_CGI", "ARTIST_CONCEPT", "OUR_CGI", "AI_GENERATED"}
+# Classes we made ourselves: no external credit/source page needed (AI_GENERATED is disclosed in the description).
+SELF_MADE = {"OUR_CGI", "AI_GENERATED"}
 CAMERA_MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "hold"}
 TRANSITIONS = {"cut", "crossfade", "dip_black", "dip_white", "push_left", "push_right", "zoom_through"}
 EVENT_TRANSITIONS = {"dip_black", "dip_white", "push_left", "push_right", "zoom_through"}
@@ -18,8 +20,22 @@ def save_json(p, data):
     Path(p).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def _merge(a, b):
+    for k, v in b.items():
+        if isinstance(v, dict) and isinstance(a.get(k), dict):
+            _merge(a[k], v)
+        else:
+            a[k] = v
+    return a
+
+
 def load_config():
-    return load_json(ROOT / "config.json")
+    """config.json, overridden key by key by config.local.json when it exists (machine-specific: fonts, voice engine)."""
+    cfg = load_json(ROOT / "config.json")
+    local = ROOT / "config.local.json"
+    if local.exists():
+        _merge(cfg, load_json(local))
+    return cfg
 
 
 def ep_dirs(episode_json):

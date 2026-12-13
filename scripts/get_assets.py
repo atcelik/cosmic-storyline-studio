@@ -291,7 +291,7 @@ def main():
         n = len(items)
         for s in ep["shots"]:
             v = s.get("visual", {})
-            if s["id"] in covered or v.get("file") or not v.get("search_query") or v.get("source_class") == "OUR_CGI":
+            if s["id"] in covered or v.get("file") or not v.get("search_query") or v.get("source_class") in ("OUR_CGI", "AI_GENERATED"):
                 continue
             media = "video" if v.get("type") == "video" else "image"
             log(f"search {s['id']}: {v['search_query']!r} ({media})")

@@ -58,7 +58,7 @@ wired, missing = 0, []
 for s in ep["shots"]:
     cands = by_shot.get(s["id"])
     if not cands:
-        if not s["visual"].get("file") and s["visual"].get("source_class") != "OUR_CGI":
+        if not s["visual"].get("file") and s["visual"].get("source_class") not in ("OUR_CGI", "AI_GENERATED"):
             missing.append(s["id"])
         continue
     manual = [c for c in cands if not c.get("from_search")]

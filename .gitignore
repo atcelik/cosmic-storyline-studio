@@ -8,3 +8,8 @@ episodes/*/*_assets_part*.zip
 episodes/_smoke/
 review_out/
 voice_test/
+studio.json
+config.local.json
+textures/
+episodes/demo*/
+episodes/*/assets/_*_frames/
