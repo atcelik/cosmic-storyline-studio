@@ -105,7 +105,12 @@ def launch_command(app, cfg):
 
 
 class Session:
-    """Py4J connection to a running Gaia Sky (started here if needed)."""
+    """Py4J connection to Gaia Sky (started here if it is not running).
+
+    Mac run 2026-12-13 (Gaia Sky 4.0.1): an API object fetched once and kept ("o5") later no longer existed on the
+    Java side. So: Python never tells Java to drop objects (enable_memory_management=False; py4j otherwise sends
+    those deletes from a separate thread/connection), the API modules are fetched again for every use (properties
+    below), and nothing probes the port with a bare socket right before connecting."""
 
     def __init__(self, cfg, log=print):
         try:
@@ -113,37 +118,55 @@ class Session:
         except ImportError as e:
             raise GaiaSkyError("py4j is not installed (pip install py4j)") from e
         port = int(cfg.get("port", PORT))
-        if not _port_open(port):
-            app = find_app(cfg)
-            if not app:
-                raise GaiaSkyError("Gaia Sky is not installed (or not found: set gaiasky.app in studio.json)")
-            if app.startswith("running"):
-                app = None                                   # it was answering a moment ago: just wait for it
-            log("  gaiasky: Gaia Sky başlatılıyor (ilk açılış bir-iki dakika sürebilir)")
-            if app:
-                subprocess.Popen(launch_command(app, cfg), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            t0 = time.time()
-            while not _port_open(port):
-                if time.time() - t0 > float(cfg.get("start_timeout", 240)):
-                    raise GaiaSkyError("Gaia Sky did not open its scripting port in time (is it on its welcome screen? "
-                                       "start it once by hand and download the base data)")
-                time.sleep(2)
-        self.gw = ClientServer(java_parameters=JavaParameters(port=port, auto_convert=True, auto_field=True),
-                               python_parameters=PythonParameters(port=int(cfg.get("python_port", port + 1))))
-        t0 = time.time()
+        self.gw = ClientServer(
+            java_parameters=JavaParameters(port=port, auto_convert=True, auto_field=True,
+                                           enable_memory_management=False),
+            python_parameters=PythonParameters(port=int(cfg.get("python_port", port + 1))))
+        t0, launched = time.time(), False
         while True:
             try:
-                api = self.gw.entry_point.apiv2
-                self.version = str(api.base.get_version_number())
+                self.version = str(self.api.base.get_version_number())
                 break
-            except Exception as e:  # the port opens before the scene has finished loading
+            except Exception as e:  # not running yet, or the port opens before the scene has finished loading
+                if not launched and not _port_open(port):
+                    app = find_app(cfg)
+                    if not app or app.startswith("running"):
+                        self.close()
+                        raise GaiaSkyError("Gaia Sky is not running and was not found "
+                                           "(open it, or set gaiasky.app in studio.json)")
+                    log("  gaiasky: Gaia Sky başlatılıyor (ilk açılış bir-iki dakika sürebilir)")
+                    subprocess.Popen(launch_command(app, cfg), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    launched = True
                 if time.time() - t0 > float(cfg.get("start_timeout", 240)):
                     self.close()
-                    raise GaiaSkyError(f"Gaia Sky does not answer scripting calls ({type(e).__name__})")
+                    raise GaiaSkyError(f"Gaia Sky does not answer scripting calls ({type(e).__name__}); is it on its "
+                                       "welcome screen? Start it once by hand and download the base data")
                 time.sleep(2)
-        self.api = api
-        self.camera, self.scene, self.output = api.camera, api.scene, api.output
-        self.base, self.time = api.base, api.time
+
+    # fresh API objects on every use (see the class note)
+    @property
+    def api(self):
+        return self.gw.entry_point.apiv2
+
+    @property
+    def camera(self):
+        return self.api.camera
+
+    @property
+    def scene(self):
+        return self.api.scene
+
+    @property
+    def output(self):
+        return self.api.output
+
+    @property
+    def base(self):
+        return self.api.base
+
+    @property
+    def time(self):
+        return self.api.time
 
     def arr(self, xs):
         a = self.gw.new_array(self.gw.jvm.double, len(xs))
@@ -173,10 +196,11 @@ class _Shot:
     def run(self):
         try:
             if self.i < len(self.poses):
-                p, d, u = self.poses[self.i]
-                self.s.camera.set_position(p, "km", True)
-                self.s.camera.set_direction(d, True)
-                self.s.camera.set_up(u, True)
+                p, d, u = (self.s.arr(x) for x in self.poses[self.i])   # fresh Java arrays each frame
+                cam = self.s.camera
+                cam.set_position(p, "km", True)
+                cam.set_direction(d, True)
+                cam.set_up(u, True)
                 if self.i == 0:
                     self.s.output.frame_output(True)
                 self.i += 1
@@ -251,7 +275,7 @@ def render(spec, body, out_mp4, cfg=None, log=print, session=None):
         center = list(s.scene.get_object_position(name, "km"))
         sunp = s.scene.get_object_position("Sun", "km")
         sunp = list(sunp) if sunp is not None else [0.0, 0.0, 0.0]
-        poses = [(s.arr(p), s.arr(d), s.arr(u)) for p, d, u in poses_km(spec, center, r, sunp)]
+        poses = poses_km(spec, center, r, sunp)
         shown = {}
         for k in HIDE:
             try:
@@ -264,9 +288,10 @@ def render(spec, body, out_mp4, cfg=None, log=print, session=None):
         s.camera.free_mode()
         s.camera.set_fov(float(vfov))
         p0, d0, u0 = poses[0]
-        s.camera.set_position(p0, "km", True)
-        s.camera.set_direction(d0, True)
-        s.camera.set_up(u0, True)
+        cam = s.camera
+        cam.set_position(s.arr(p0), "km", True)
+        cam.set_direction(s.arr(d0), True)
+        cam.set_up(s.arr(u0), True)
         s.base.sleep(float(cfg.get("warmup", 3.0)))           # textures stream in
         prefix = "cs" + out_mp4.stem.replace("_", "")
         s.output.configure_frame_output(W, H, fps, str(work.resolve()), prefix)

@@ -327,7 +327,8 @@ def fake_gaiasky_classes(tmp_path_factory):
 def _start_fake(cp, tmp_path, lag=False):
     port = _free_port()
     log = tmp_path / "saved.txt"
-    p = subprocess.Popen(["java", "-cp", cp, "FakeGaiaSky", str(port), str(log)] + (["lag"] if lag else []))
+    mode = {True: ["lag"], False: [], "wipe": ["wipe"]}[lag]
+    p = subprocess.Popen(["java", "-cp", cp, "FakeGaiaSky", str(port), str(log)] + mode)
     for _ in range(100):
         if gaiasky_shot._port_open(port):
             break
@@ -341,7 +342,7 @@ def _gs_spec(duration=0.5):
     return sp
 
 
-@pytest.mark.parametrize("lag", [False, True])
+@pytest.mark.parametrize("lag", [False, True, "wipe"])
 def test_gaiasky_films_every_pose_once(fake_gaiasky_classes, tmp_path, lag):
     p, port, log = _start_fake(fake_gaiasky_classes, tmp_path, lag)
     try:

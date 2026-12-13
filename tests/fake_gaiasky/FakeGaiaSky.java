@@ -2,7 +2,8 @@
 // It offers the APIv2 calls local/gaiasky_shot.py makes (same names and Java types), runs a render loop
 // (parked camera runnables, then "draw", then save the frame if frame output is on) and logs every saved frame's
 // camera position, so the test can check that each saved frame shows the right pose.
-// Args: <port> <log file> [lag]   lag = frame output starts one frame after it is switched on.
+// Args: <port> <log file> [lag|wipe]   lag = frame output starts one frame after it is switched on;
+// wipe = once, forget every object handed to Python so far (seen with Gaia Sky 4.0.1 on the Mac).
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileWriter;
@@ -17,7 +18,8 @@ public class FakeGaiaSky {
     static volatile boolean output = false, pending = false;
     static int w = 64, h = 36, seq = 0;
     static String path = ".", prefix = "frame";
-    static boolean lag = false;
+    static boolean lag = false, wipe = false, wiped = false;
+    static ClientServer cs;
     static FileWriter log;
 
     public static class Base {
@@ -52,7 +54,13 @@ public class FakeGaiaSky {
             pos = p.clone();
         }
         public void set_direction(double[] d, boolean immediate) { dir = d.clone(); }
-        public void set_up(double[] u, boolean immediate) { up = u.clone(); }
+        public void set_up(double[] u, boolean immediate) {
+            up = u.clone();
+            if (wipe && !wiped) {   // what the Mac run showed: objects handed out earlier stop existing
+                wiped = true;
+                cs.getJavaServer().getGateway().getBindings().keySet().removeIf(k -> !k.equals("t"));
+            }
+        }
     }
 
     public static class Output {
@@ -82,7 +90,8 @@ public class FakeGaiaSky {
         int port = Integer.parseInt(a[0]);
         log = new FileWriter(a[1]);
         lag = a.length > 2 && a[2].equals("lag");
-        ClientServer cs = new ClientServer.ClientServerBuilder(new Entry()).javaPort(port).pythonPort(port + 1).build();
+        wipe = a.length > 2 && a[2].equals("wipe");
+        cs = new ClientServer.ClientServerBuilder(new Entry()).javaPort(port).pythonPort(port + 1).build();
         cs.startServer(true);
         while (true) {
             Runnable[] rs;
