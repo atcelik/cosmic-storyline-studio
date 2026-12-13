@@ -33,11 +33,15 @@ def studio_cfg():
     return load_json(p)
 
 
-def run(cmd, what):
+def run(cmd, what, fatal=True):
     say(f"\n== {what}")
     r = subprocess.run([str(c) for c in cmd], cwd=ROOT)
     if r.returncode:
+        if not fatal:
+            say(f"UYARI: '{what}' sorun buldu (yukarıda). Taslak olduğu için devam ediliyor; son videodan önce düzeltilmeli.")
+            return False
         sys.exit(f"HATA: '{what}' adımı başarısız oldu (çıkış kodu {r.returncode}). Yukarıdaki mesajı okuyun.")
+    return True
 
 
 # ----------------------------------------------------------------- doctor
@@ -61,8 +65,9 @@ def doctor(_a=None):
     say(f"  {ok(k)} Kokoro (ses)      {'' if k else 'pip install kokoro soundfile'}")
     backend = st.get("image", {}).get("backend", "mflux")
     if backend == "mflux":
-        cmd = (st["image"].get("mflux", {}).get("command") or ["mflux-generate-flux2"])[0]
-        m = shutil.which(cmd); say(f"  {ok(m)} mflux (AI görsel)  {m or 'uv tool install --upgrade mflux'}")
+        from image_gen import find_tool
+        cmd = find_tool((st["image"].get("mflux", {}).get("command") or ["mflux-generate-flux2"])[0])
+        m = shutil.which(cmd) or (cmd if Path(cmd).exists() else None); say(f"  {ok(m)} mflux (AI görsel)  {m or 'uv tool install --upgrade mflux'}")
     elif backend == "drawthings":
         say(f"  {ok(_http_ok(st['image'].get('drawthings', {}).get('url', 'http://127.0.0.1:7860')))} Draw Things API")
     else:
@@ -175,7 +180,7 @@ def make(a):
         run([PY, "scripts/tts.py", ep_json] + (["--engine", a.voice] if a.voice else []), "seslendirme (Kokoro) ve zaman çizelgesi")
     if stage("visuals"):
         visuals(ep_dir, st, cfg, a)
-        run([PY, "scripts/validate.py", ep_json, "--assets"], "dosya kontrolü")
+        run([PY, "scripts/validate.py", ep_json, "--assets"], "dosya kontrolü", fatal=not a.draft)
     if stage("render"):
         render_parallel(ep_dir, cfg, a)
     if stage("audio"):
@@ -200,12 +205,33 @@ def visuals(ep_dir, st, cfg, a):
     need = lambda s: T[s["id"]]["dur"]
     assets = ep_dir / "assets"
 
-    # 1) real NASA pictures for shots that only have a search
-    if st.get("nasa", {}).get("search", True) and any(s["visual"].get("search_query") and not s["visual"].get("file") for s in ep["shots"]):
-        say("\n== NASA görsel araması (images.nasa.gov)")
-        r = subprocess.run([PY, "scripts/get_assets.py", ep_dir, "--search", "--no-zip", "--top", "1"], cwd=ROOT)
-        if (ep_dir / "bundle").exists():
-            subprocess.run([PY, "scripts/apply_bundle.py", ep_dir, ep_dir / "bundle"], cwd=ROOT)
+    # 1) real NASA pictures for shots that only have a search.
+    #    Several candidates per shot; the first one at least `nasa.good_width` wide wins, then the first one that the
+    #    validator accepts (config assets.still_min_width_error); a shot with no usable candidate goes to AI/3D below.
+    nasa = st.get("nasa", {})
+    min_ok = int(cfg["assets"]["still_min_width_error"])
+    for s in ep["shots"]:                     # earlier runs may have wired a picture that is too small: search again
+        v = s["visual"]
+        if v.get("search_query") and v.get("file") and not v.get("credit_verified") and _too_small(ep_dir / v["file"], min_ok):
+            say(f"  {s['id']}: önceki NASA görseli çok küçük, yeniden aranıyor")
+            v.pop("file", None); v["type"] = "video" if v.get("source_class") == "REAL_VIDEO" else "still"
+    save_json(ep_json, ep)
+    if nasa.get("search", True) and any(s["visual"].get("search_query") and not s["visual"].get("file") for s in ep["shots"]):
+        say(f"\n== NASA görsel araması (images.nasa.gov, çekim başına {int(nasa.get('candidates', 4))} aday)")
+        shutil.rmtree(ep_dir / "bundle", ignore_errors=True)    # never wire candidates left from an older search
+        r = subprocess.run([PY, "scripts/get_assets.py", ep_dir, "--search", "--no-zip", "--top",
+                            str(int(nasa.get("candidates", 4)))], cwd=ROOT)
+        rep = ep_dir / "bundle" / "report.json"
+        if rep.exists():
+            picks = choose_candidates(load_json(rep)["items"], int(nasa.get("good_width", 1920)), min_ok)
+            wanted = [f"{sid}={k}" for sid, k in picks.items() if k]
+            subprocess.run([PY, "scripts/apply_bundle.py", ep_dir, ep_dir / "bundle"] + (["--pick"] + wanted if wanted else []), cwd=ROOT)
+            ep = load_json(ep_json)
+            for s in ep["shots"]:
+                if s["id"] in picks and not picks[s["id"]] and s["visual"].get("search_query"):
+                    say(f"  {s['id']}: NASA'da yeterince büyük görsel yok (en az {min_ok} px), başka kaynağa geçiliyor")
+                    s["visual"].pop("file", None)
+            save_json(ep_json, ep)
         elif r.returncode:
             say("UYARI: NASA araması çalışmadı; bu çekimler AI görsele veya 3D'ye çevrilecek.")
         ep = load_json(ep_json)
@@ -349,6 +375,34 @@ def visuals(ep_dir, st, cfg, a):
         save_json(ep_json, ep)
         for c in sorted(credits):
             say(f"  doku kaynağı: {c}")
+
+
+def _too_small(path, min_w):
+    import cv2
+    if not path.exists() or path.suffix.lower() in (".mp4", ".mov", ".m4v"):
+        return False
+    img = cv2.imread(str(path), cv2.IMREAD_REDUCED_GRAYSCALE_2)
+    return img is not None and img.shape[1] * 2 < min_w
+
+
+def choose_candidates(items, good_w=1920, min_w=1280):
+    """report.json items -> {shot_id: candidate number or None}. Images: first >= good_w wide, else first >= min_w.
+    Videos: first >= 1280 wide, else first >= 960. None = no usable candidate (the shot gets another source)."""
+    by = {}
+    for it in items:
+        if it.get("from_search") and it.get("status") == "ok":
+            for sid in it.get("shots", []):
+                by.setdefault(sid, []).append(it)
+    seen = {sid for it in items if it.get("from_search") for sid in it.get("shots", [])}
+    out = {sid: None for sid in seen}
+    for sid, cands in by.items():
+        cands.sort(key=lambda c: c.get("candidate", 99))
+        vid = any(c.get("kind") == "video" for c in cands)
+        g, m = (1280, 960) if vid else (good_w, min_w)
+        w = lambda c: int(c.get("orig_width") or 0)
+        best = next((c for c in cands if w(c) >= g), None) or next((c for c in cands if w(c) >= m), None)
+        out[sid] = best.get("candidate") if best else None
+    return out
 
 
 def _duration(p):

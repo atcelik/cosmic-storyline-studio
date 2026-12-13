@@ -25,6 +25,8 @@ uv pip install --python .venv/bin/python -r local/requirements-mac.txt
 
 echo "== 4/6 mflux (FLUX.2 klein text-to-image on the Mac GPU)"
 uv tool install --upgrade mflux
+uv tool update-shell || true          # puts ~/.local/bin on PATH for new Terminal windows
+export PATH="$HOME/.local/bin:$PATH"
 
 echo "== 5/6 Mac settings"
 if [[ ! -f config.local.json ]]; then

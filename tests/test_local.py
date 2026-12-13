@@ -276,3 +276,26 @@ def test_celestia_unknown_body_goes_to_blender():
     assert not celestia_shot.supported("exoplanet") and celestia_shot.supported("enceladus")
     ep = planner.plan("TITLE: t\nQUESTION: q\n# A\nSaturn rules the outer solar system. [CELESTIA: saturn orbit]\n", "x", {})
     assert ep["shots"][0]["visual"]["gen"]["renderer"] == "celestia"
+
+
+# ---------------------------------------------------------------- NASA picking (Mac run 2026-12-13: ~1000 px picks failed)
+def test_choose_candidates_prefers_large_and_skips_small():
+    sys.path.insert(0, str(ROOT))
+    import studio
+    it = lambda sid, k, w, kind="image": {"id": f"{sid}_c{k}", "shots": [sid], "candidate": k, "status": "ok",
+                                         "from_search": True, "orig_width": w, "kind": kind}
+    items = [it("S002", 1, 1015), it("S002", 2, 3000), it("S002", 3, 2000),
+             it("S003", 1, 1245), it("S003", 2, 1400),
+             it("S005", 1, 990), it("S005", 2, 800),
+             it("S007", 1, 1280, "video")]
+    got = studio.choose_candidates(items, 1920, 1280)
+    assert got == {"S002": 2, "S003": 2, "S005": None, "S007": 1}
+
+
+def test_find_tool_looks_in_local_bin(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    b = tmp_path / ".local" / "bin"; b.mkdir(parents=True)
+    f = b / "mflux-generate-flux2"; f.write_text("#!/bin/sh\n"); f.chmod(0o755)
+    assert image_gen.find_tool("mflux-generate-flux2") == str(f)
+    assert image_gen.find_tool("/x/y") == "/x/y"

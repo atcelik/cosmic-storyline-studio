@@ -6,7 +6,7 @@
   placeholder a plain generated picture; for tests and for running the pipeline with AI switched off
 
 Every generated image is cached by (backend, prompt, size, seed): running the episode again does not redo it."""
-import base64, hashlib, json, shlex, subprocess, urllib.request
+import base64, hashlib, json, os, shlex, shutil, subprocess, urllib.request
 from pathlib import Path
 
 import cv2
@@ -60,11 +60,33 @@ def _mflux(prompt, out, c, W, H, seed, log):
     vals = {"model": c.get("model", "Runpod/FLUX.2-klein-4B-mflux-4bit"), "prompt": prompt, "width": W, "height": H,
             "steps": c.get("steps", 4), "seed": seed, "output": str(out)}
     cmd = [str(x).format(**vals) for x in tmpl]
+    cmd[0] = find_tool(cmd[0])
+    if not model_cached(vals["model"]):
+        log(f"  mflux: model {vals['model']} indiriliyor (yaklaşık 4-5 GB). İlk seferde 10-20 dakika sürebilir; "
+            "ilerleme aşağıda görünür. Sonraki görseller hızlıdır.")
     log("  mflux: " + " ".join(shlex.quote(x) for x in cmd[:3]) + " ...")
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd)          # output goes straight to the terminal, so download progress is visible
     if r.returncode:
-        raise RuntimeError(f"mflux failed:\n{(r.stdout + r.stderr)[-1200:]}")
+        raise RuntimeError(f"mflux failed (exit {r.returncode}); its message is above")
     return c.get("name", "FLUX.2 [klein] 4B via mflux")
+
+
+def find_tool(name):
+    """A command installed by `uv tool install` lives in ~/.local/bin, which a new Mac shell may not have on PATH yet."""
+    if os.path.sep in name or shutil.which(name):
+        return name
+    for d in ("~/.local/bin", "/opt/homebrew/bin"):
+        p = os.path.expanduser(os.path.join(d, name))
+        if os.path.exists(p):
+            return p
+    return name
+
+
+def model_cached(repo_id):
+    """True when the Hugging Face cache already holds this model (so no big download is coming)."""
+    hub = Path(os.environ.get("HF_HUB_CACHE") or Path(os.environ.get("HF_HOME", "~/.cache/huggingface")).expanduser() / "hub")
+    d = hub.expanduser() / ("models--" + repo_id.replace("/", "--"))
+    return d.exists() and any((d / "snapshots").glob("*/*")) if (d / "snapshots").exists() else False
 
 
 def _drawthings(prompt, out, c, W, H, seed):

@@ -166,8 +166,8 @@ def render(spec, body, out_mp4, cfg=None, log=print):
     tmpl = cfg.get("launch") or ["open", "-a", "{app}", "{script}"]
     cmd = [str(x).format(app=app, script=str(script)) for x in tmpl]
     log(f"  celestia: {out_mp4.name} ({n} kare) Celestia penceresinde çekiliyor; bitene kadar Celestia'ya dokunmayın.\n"
-        f"  Celestia betiği kendisi başlatmazsa {int(cfg.get('first_frame_timeout', 120))} sn içinde Celestia'da betik aç menüsüyle "
-        f"şu dosyayı seçebilirsiniz: {script}")
+        f"  Celestia 'Run script?' diye sorarsa onaylayın. Betik hiç açılmazsa {int(cfg.get('first_frame_timeout', 120))} sn içinde "
+        f"Celestia'nın betik açma menüsüyle şu dosyayı seçebilirsiniz: {script}")
     start = time.time()
     subprocess.run(cmd, check=False)
     first_to = float(cfg.get("first_frame_timeout", 120))
