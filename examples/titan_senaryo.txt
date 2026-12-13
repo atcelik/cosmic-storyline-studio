@@ -12,7 +12,7 @@ On that clock, Titan's methane should have run out many times over. [PAUSE] [NAS
 Yet the clouds are still there. The rivers are still there. The seas are still there. [NASA: Titan seas radar Cassini]
 So where does the methane come from? [3D: saturn flyby]
 This is the story of a probe that fell through orange fog. Of seas made of liquid gas. And of a sky that may be running dry. [NASA: Titan Cassini true color]
-To follow it, we have to go to Saturn. [3D: saturn approach]
+To follow it, we have to go to Saturn. [NASA: Saturn Titan Cassini wide view]
 
 # Bigger than a planet | But first, we had to see through the haze.
 Titan was discovered in 1655 by the Dutch astronomer Christiaan Huygens. [NASA: Titan Saturn rings Cassini]
@@ -39,7 +39,7 @@ On the way, winds pushed it sideways at up to 430 kilometres an hour. [3D: titan
 All the while, it measured the air. [NASA: Huygens descent images Titan]
 Methane grew richer the lower it fell. [3D: titan rise]
 About seven kilometres up, the air could hold no more of it. [TEXT: 7 km] [NASA: Huygens descent Titan haze]
-That is the height where methane clouds can form. [PAUSE] [NASA: Titan clouds Cassini]
+That is the height where methane clouds can form. [PAUSE] [NASA: Titan methane clouds south pole]
 Its cameras looked down on a landscape no one had ever seen. [NASA: Huygens descent mosaic Titan]
 Then it touched down. [PAUSE] [NASA: Huygens Titan surface image]
 It became the most distant human-made object ever to land on another world. [3D: titan pullback]
@@ -76,10 +76,10 @@ About half a million square kilometres had changed colour. [TEXT: 500,000 km²] 
 That is roughly the size of Spain. [3D: earth orbit]
 It lay along the edge of a vast field of dunes called Belet. [NASA: Titan Belet dunes Cassini]
 The best explanation was rain. Methane rain had soaked the ground near the dunes. [AI: methane rain falling over dark sand dunes under heavy orange clouds, photorealistic]
-So Titan has a whole weather cycle. Clouds, rain, rivers and seas, like ours. [NASA: Titan clouds Cassini]
+So Titan has a whole weather cycle. Clouds, rain, rivers and seas, like ours. [NASA: Titan cloud streaks Cassini ISS]
 Rain falls from the clouds and flows across the ground, just as it does here. [NASA: Titan river channels Cassini radar]
 Only the liquid is different. [3D: titan drift]
-And that brings us back to the problem. [NASA: Titan full disk Cassini]
+And that brings us back to the problem. [NASA: Titan crescent Cassini]
 
 # The missing source | But weather does not make methane. It only moves it around.
 High in the haze, sunlight keeps breaking methane apart. [3D: titan rise]
@@ -115,7 +115,7 @@ It is built to use Titan's dense air to fly from place to place. [3D: titan flyb
 It will visit dozens of places and study the chemistry of the ground. [NASA: Dragonfly Titan surface]
 Its findings will cross that same billion kilometres, just as the last signal from Huygens did. [3D: earth pullback]
 Maybe it will find where the methane comes from. [3D: titan drift]
-Or maybe it will find that the rain is ending. [NASA: Titan full disk Cassini]
+Or maybe it will find that the rain is ending. [NASA: Titan Saturn rings backlit]
 On a moon almost ten times farther from the Sun than we are, the rain still falls. [PAUSE] [3D: titan approach]
 Every drop is a question. Who keeps filling that sky? [3D: titan pullback]
 

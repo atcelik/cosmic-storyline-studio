@@ -38,6 +38,7 @@ def main(path, short=False):
     chs = sc["chapters"]
     if not want_ch[0] <= len(chs) <= want_ch[1]: W(f"{len(chs)} chapters (want {want_ch[0]}-{want_ch[1]})")
     words, vis, n_lines, pauses, texts = 0, {}, 0, 0, 0
+    real_n, run_key, run_words, uses = 0, None, 0, {}
     for i, ch in enumerate(chs, 1):
         if len(ch["title"].split()) > 5: W(f"chapter {i} title over 5 words: {ch['title']}")
         if i > 1 and not re.match(r"(but|so|therefore)\b", ch["because"], re.I):
@@ -50,6 +51,15 @@ def main(path, short=False):
                 F(f"untagged line (every line needs a visual tag): {line[:60]}")
             else:
                 vis[tag[0]] = vis.get(tag[0], 0) + 1
+                key = (tag[0], tag[1].lower())
+                uses[key] = uses.get(key, 0) + 1
+                if tag[0] in ("NASA", "NASA-VIDEO") or (tag[0] == "FILE" and re.search(r"REAL_|PROCESSED", tag[1], re.I)):
+                    real_n += 1
+                lw = len(line.split()) + 3 * len(extra["pauses"])
+                run_words = run_words + lw if key == run_key else lw
+                run_key = key
+                if run_words > 26:            # about 10 s of the same picture
+                    W(f"same picture for too long (about {run_words / 2.6:.0f} s): [{tag[0]}: {tag[1]}] - change the view")
                 if tag[0] in ("3D", "CELESTIA"):
                     t = tag[1].lower().split()
                     if not any(b in t for b in BODIES): F(f"3D body not known: [{tag[0]}: {tag[1]}]")
@@ -70,11 +80,14 @@ def main(path, short=False):
     tagged = sum(vis.values()) or 1
     ai = vis.get("AI", 0) + vis.get("AI-VIDEO", 0)
     td = vis.get("3D", 0) + vis.get("CELESTIA", 0)
-    real = vis.get("NASA", 0) + vis.get("NASA-VIDEO", 0) + vis.get("FILE", 0)
+    real = real_n
+    for (k, a), n in uses.items():
+        if k != "3D" and n > 2: W(f"[{k}: {a}] used {n} times - each line should show something new")
     if ai / tagged > 0.35: F(f"AI lines {ai}/{tagged} = {ai / tagged:.0%} (max 35 %)")
     elif ai / tagged > 0.20: W(f"AI lines {ai / tagged:.0%} (aim at most 20 %)")
     if td / tagged > 0.6: W(f"3D lines {td / tagged:.0%} (keep about half)")
-    if real / tagged < 0.3: W(f"real NASA lines {real / tagged:.0%} (keep about half)")
+    if real / tagged < 0.15: F(f"real photo/footage lines {real / tagged:.0%}: a documentary needs real images")
+    elif real / tagged < 0.3: W(f"real photo/footage lines {real / tagged:.0%} (keep about half; drawings and AI do not count)")
     if not want_p[0] <= pauses <= want_p[1]: W(f"{pauses} pauses (want {want_p[0]}-{want_p[1]})")
     if texts < (1 if short else 3): W(f"{texts} on-screen texts (about one per chapter)")
 
@@ -85,7 +98,7 @@ def main(path, short=False):
     for x in fails: print("FAIL ", x)
     for x in warns: print("WARN ", x)
     print(f"\n{words} words, {len(chs)} chapters, {n_lines} lines, {len(ep['shots'])} shots, about {est:.1f} min. "
-          f"Visuals: 3D {td}, NASA/file {real}, AI {ai} ({ai / tagged:.0%}). Pauses {pauses}, on-screen texts {texts}, "
+          f"Visuals: 3D {td}, real {real}, AI {ai} ({ai / tagged:.0%}). Pauses {pauses}, on-screen texts {texts}, "
           f"sources {len(sc['sources'])}.")
     print("Result:", "FAIL" if fails else "PASS", f"({len(fails)} fails, {len(warns)} warnings)")
     return 1 if fails else 0

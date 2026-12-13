@@ -28,7 +28,9 @@ The owner (Ahmet) writes in Turkish. Talk to him in Turkish; the script itself i
 4. **Check.** Run `python3 skills/belgesel-senaryo/check_script.py senaryo.txt` (add `--short` for a 1–2 minute
    sample) from the repo root. Fix every
    FAIL; fix WARNs unless there is a reason (say it). Re-run until it passes.
-5. **Deliver** the file and a short Turkish note: word count, estimated minutes, visual shares, and any fact you
+5. **If you render a draft video,** look at a frame every 2 seconds from start to end before you show it, and fix
+   repeated or static pictures, jumps and overlapping text first.
+6. **Deliver** the file and a short Turkish note: word count, estimated minutes, visual shares, and any fact you
    kept with a softer wording because the source was not exact.
 
 ## Output format (what senaryo.txt is, in order)
@@ -71,6 +73,10 @@ SOURCES:
 | `[NASA-VIDEO: words]` | Real footage, same rule. |
 | `[AI: prompt]` | AI illustration (labelled in the description). Only where no real image or 3D can show it: a surface view nobody photographed, a process. One photorealistic scene, no text in the image. |
 | `[FILE: assets/x.jpg, CLASS]` | The owner's own file. Only when he gave one. |
+
+**Every line shows something new.** The same view never stays on screen for more than about 10 seconds; give the
+next line a closer look, another angle, a real photo or a diagram. Never reuse one tag (same words) on more than two
+lines. Every chapter has at least one real photo or real footage; our own drawings and AI images are not "real".
 
 Shares over the whole script: about half `[3D:]`, about half `[NASA:]`/`[NASA-VIDEO:]`, `[AI:]` ≤ 35 % (aim
 ≤ 20 %). Put the real photo right after the 3D view of the same thing ("This is the real one.").
