@@ -60,3 +60,10 @@ script.txt ─► studio.py new ─► episode.json + plan.txt ─► studio.py 
 burned-in captions (3 words). Everything is made upright, not cropped from 16:9: AI pictures are generated portrait,
 depth clips, Gaia Sky, Blender and space3d render at 9:16 with the lens on the long side (same framing as the wide
 version). validate.py checks 15-60 s (`retention.shorts_target_min/max`). Example: `examples/ornek_shorts.txt`.
+
+## Turkish narration (owner request 2026-12-13)
+`LANG: tr` in the script (or `--lang tr`) switches the voice to Piper (piper-tts, local, free) with
+`tr_TR-fahrettin-medium` (other Turkish voices: `-fettah-medium`, `-dfki-medium`; set `voices.tr` in studio.json).
+The model downloads once into `voices/`. Captions use the narration text; the fonts render ğ ş ı İ ö ü ç (tested).
+Keep `[NASA: ...]` and `[AI: ...]` tag words in English. XTTS-v2 was not used: its model licence (CPML) is non-commercial.
+NOT TESTED here: the real Piper voice (its model host is blocked in the build sandbox); the engine is tested with a stub.

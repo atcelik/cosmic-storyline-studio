@@ -80,6 +80,14 @@ def doctor(_a=None):
     except Exception:
         k = False
     say(f"  {ok(k)} Kokoro (ses)      {'' if k else 'pip install kokoro soundfile'}")
+    try:
+        import piper_tts  # noqa: F401
+        pt = True
+    except Exception:
+        pt = False
+    tr = (ROOT / "voices" / "tr_TR-fahrettin-medium.onnx").exists()
+    say(f"  {ok(pt)} Piper (Türkçe ses) {'' if pt else 'pip install piper-tts'}"
+        f"{'' if not pt or tr else '  (ses modeli ilk Türkçe çalıştırmada iner)'}")
     backend = st.get("image", {}).get("backend", "mflux")
     if backend == "mflux":
         from image_gen import find_tool
@@ -129,6 +137,8 @@ def new(a):
         st.setdefault("image", {})["backend"] = "none"
     if getattr(a, "shorts", False):
         st["format"] = "shorts"
+    if getattr(a, "lang", None):
+        st["lang"] = a.lang
     ep = plan(text, a.episode, st)
     music = _music(st, ep_dir)
     if music:
@@ -526,11 +536,12 @@ def main():
             p.add_argument("--script", required=True)
             p.add_argument("--replan", action="store_true")
             p.add_argument("--shorts", action="store_true", help="dikey 9:16 YouTube Shorts (1080x1920)")
+            p.add_argument("--lang", help="anlatım dili, ör. tr (Türkçe, yerel Piper sesi)")
         if name in ("make", "all"):
             p.add_argument("--draft", action="store_true")
             p.add_argument("--jobs", type=int, default=0)
             p.add_argument("--only", choices=["voice", "visuals", "render", "audio"])
-            p.add_argument("--voice", choices=["kokoro", "dummy"])
+            p.add_argument("--voice", choices=["kokoro", "piper", "dummy"])
         p.add_argument("--no-ai", action="store_true")
     a = ap.parse_args()
     if a.cmd == "doctor":

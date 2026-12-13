@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Generate voice-over per shot, measure real durations, write build/timeline.json.
-Usage: tts.py episodes/ep01/episode.json [--engine kokoro|dummy]
+Usage: tts.py episodes/ep01/episode.json [--engine kokoro|piper|dummy]
+'piper' is a local, free voice for languages Kokoro lacks (Turkish: tr_TR-fahrettin-medium, -fettah-, -dfki-);
+the voice model is downloaded once into voices/ (about 60 MB).
 'dummy' makes tone bursts so the rest of the pipeline can be tested without a TTS install.
 Optional lexicon: episodes/epXX/lexicon.json  {"Enceladus": "en-sell-uh-dus"}  (plain-text replacements, check by ear)."""
 import argparse, hashlib, json, sys, wave
@@ -45,6 +47,47 @@ class Kokoro:
         return np.concatenate(chunks)
 
 
+VOICES = ROOT / "voices"
+
+
+class Piper:
+    """Piper (piper-tts, GPL; the Turkish voices are trained on free data sets). Runs on the CPU, faster than real time."""
+
+    def __init__(self, cfg):
+        try:
+            from piper_tts import PiperVoice
+            from piper_tts.config import SynthesisConfig
+        except ImportError:
+            from piper import PiperVoice  # older name of the package
+            from piper.config import SynthesisConfig
+        name = cfg["tts"].get("voice") or "tr_TR-fahrettin-medium"
+        if "_" not in name:                           # a Kokoro voice name left in the settings
+            name = "tr_TR-fahrettin-medium"
+        model = VOICES / f"{name}.onnx"
+        if not model.exists():
+            print(f"  Piper sesi indiriliyor: {name} (bir kez, ~60 MB)")
+            VOICES.mkdir(exist_ok=True)
+            try:
+                from piper_tts.download_voices import download_voice
+            except ImportError:
+                from piper.download_voices import download_voice
+            download_voice(name, VOICES)
+        self.voice = PiperVoice.load(str(model))
+        speed = float(cfg["tts"].get("speed", 1.0)) or 1.0
+        self.syn = SynthesisConfig(length_scale=1.0 / speed)
+
+    def __call__(self, text):
+        parts, sr = [], SR
+        for ch in self.voice.synthesize(text, syn_config=self.syn):
+            parts.append(np.asarray(ch.audio_float_array, dtype=np.float32))
+            sr = ch.sample_rate
+        x = np.concatenate(parts) if parts else np.zeros(1, np.float32)
+        if sr != SR:                                  # Piper voices are 22.05 kHz; the pipeline works at 24 kHz
+            n = int(round(len(x) * SR / sr))
+            x = np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
+        return x
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("episode")
@@ -75,7 +118,7 @@ def main():
             if engine == "dummy":
                 x = dummy(spoken)
             else:
-                synth = synth or Kokoro(cfg)
+                synth = synth or (Piper(cfg) if engine == "piper" else Kokoro(cfg))
                 x = synth(spoken)
             write_wav(wav, x)
             cache[s["id"]] = {"key": key, "dur": len(x) / SR}

@@ -35,6 +35,10 @@ else
 fi
 uv pip install --python .venv/bin/python -r local/requirements-mac.txt
 
+echo "   Turkish voice for Piper (LANG: tr scripts)"
+.venv/bin/python -m piper_tts.download_voices tr_TR-fahrettin-medium --download-dir voices \
+  || echo "Turkish voice not downloaded now; it downloads on the first Turkish run."
+
 echo "== 4/6 mflux (FLUX.2 klein text-to-image on the Mac GPU)"
 uv tool install --upgrade mflux
 uv tool update-shell || true          # puts ~/.local/bin on PATH for new Terminal windows

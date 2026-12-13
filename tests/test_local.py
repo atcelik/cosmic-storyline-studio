@@ -462,3 +462,58 @@ def test_vertical_3d_keeps_the_framing():
                                      allow_download=False, log=lambda *a: None)
     # the long side keeps the lens: the vertical frame's width sees what the wide frame's height sees
     assert scenes.space3d_spec(sp)["fov"] < scenes.space3d_spec(wide)["fov"]
+
+
+# ---------------------------------------------------------------- Turkish narration (owner request 2026-12-13)
+def test_turkish_script_uses_piper_and_turkish_names():
+    txt = ("TITLE: Satürn'ün buz uydusu\nQUESTION: q\nLANG: tr\nFORMAT: shorts\n# A\n"
+           "Satürn'ün halkalarının yanında küçük bir uydu dolaşıyor. [3D: saturn orbit]\n"
+           "Jüpiter'in uydusu Europa da buzla kaplı.\n")
+    ep = planner.plan(txt, "x", {})
+    assert ep["episode"]["language"] == "tr"
+    assert ep["voice"]["engine"] == "piper" and ep["voice"]["voice"].startswith("tr_TR-")
+    assert textures.find_body("Jüpiter'in uydusu Europa da buzla kaplı.") == "jupiter"
+    assert textures.find_body("Satürn'ün halkaları") == "saturn"
+
+
+def test_piper_voice_is_resampled_to_the_pipeline_rate(tmp_path, monkeypatch):
+    import types
+    pkg = types.ModuleType("piper_tts"); cfgm = types.ModuleType("piper_tts.config")
+
+    class Chunk:
+        def __init__(self, n):
+            self.audio_float_array, self.sample_rate = np.zeros(n, np.float32), 22050
+
+    class Voice:
+        loaded = None
+        @classmethod
+        def load(cls, path):
+            cls.loaded = path
+            return cls()
+        def synthesize(self, text, syn_config=None):
+            yield Chunk(22050); yield Chunk(11025)                # 1.5 s at 22.05 kHz
+
+    class SynthesisConfig:
+        def __init__(self, **k):
+            self.k = k
+    pkg.PiperVoice, cfgm.SynthesisConfig = Voice, SynthesisConfig
+    monkeypatch.setitem(sys.modules, "piper_tts", pkg)
+    monkeypatch.setitem(sys.modules, "piper_tts.config", cfgm)
+    import tts
+    monkeypatch.setattr(tts, "VOICES", tmp_path)
+    (tmp_path / "tr_TR-fahrettin-medium.onnx").write_bytes(b"x")
+    x = tts.Piper({"tts": {"voice": "tr_TR-fahrettin-medium", "speed": 1.0}})("Merhaba, ışık ve gölge.")
+    assert Voice.loaded.endswith("tr_TR-fahrettin-medium.onnx")
+    assert abs(len(x) / tts.SR - 1.5) < 0.01
+
+
+def test_turkish_letters_render_in_captions():
+    from PIL import ImageFont
+    import render as R
+    cfg = json.loads((ROOT / "config.json").read_text())
+    f = ImageFont.truetype(cfg["font_path"], 60)
+    tofu = f.getmask("￿").getbbox()
+    for ch in "ğşıİöüçĞŞÖÜÇ":
+        assert f.getmask(ch).getbbox() not in (None, tofu), ch
+    ov = R.caption_overlay("Işığın gölgesi: Güneş, Jüpiter", 540, 960, cfg["font_path"])
+    assert ov is not None

@@ -46,7 +46,7 @@ def ep_dirs(episode_json):
 
 
 def est_vo_seconds(text, wps=2.6):
-    n = len(re.findall(r"[A-Za-z0-9'’-]+", text))
+    n = len(re.findall(r"[\w'’-]+", text))
     return n / wps if n else 0.0
 
 

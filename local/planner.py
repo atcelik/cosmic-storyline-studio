@@ -21,6 +21,7 @@ Script format (plain text, what you ask ChatGPT for; tags are optional):
   [AI: prompt]                 text-to-image + 2.5D camera move (AI_GENERATED, disclosed)
   [AI-VIDEO: prompt]           real AI video through ComfyUI (slow; only if switched on in studio.json)
   [FILE: assets/x.jpg]         your own file; add a class after a comma: [FILE: assets/sky.mov, OUR_CGI]
+  LANG: tr                     (optional) Turkish narration with a local Piper voice; keep tag words in English
   FORMAT: shorts               (optional, near the top) vertical 9:16 YouTube Short, 1080x1920, captions burned in
   SOURCES:                     everything after this line is ignored (keep ChatGPT's source list there)
 Untagged sentences get a visual automatically, mixed by the shares in studio.json ("mix")."""
@@ -78,19 +79,20 @@ def terms_in(text):
 
 def parse(text):
     """-> dict(title, question, chapters=[{title, because, lines:[(text, tag|None)]}])"""
-    title, question, fmt, chapters = "", "", "", []
+    title, question, fmt, lang, chapters = "", "", "", "", []
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
             continue
         if re.match(r"(SOURCES|KAYNAKLAR)\s*:?\s*$", line, re.I):   # the source list at the end is not narration
             break
-        m = re.match(r"(TITLE|QUESTION|FORMAT)\s*:\s*(.+)", line, re.I)
+        m = re.match(r"(TITLE|QUESTION|FORMAT|LANG|LANGUAGE|DIL|DİL)\s*:\s*(.+)", line, re.I)
         if m:
             k, val = m.group(1).upper(), m.group(2).strip()
             if k == "TITLE": title = val
             elif k == "QUESTION": question = val
-            else: fmt = val.lower()
+            elif k == "FORMAT": fmt = val.lower()
+            else: lang = val.lower()[:2]
             continue
         if line.startswith("#"):
             t, _, because = line.lstrip("#").partition("|")
@@ -102,7 +104,8 @@ def parse(text):
         clean = TAG.sub("", line).strip()
         if clean:
             chapters[-1]["lines"].append((clean, (tag.group(1).upper(), tag.group(2).strip()) if tag else None))
-    return {"title": title, "question": question, "format": fmt, "chapters": [c for c in chapters if c["lines"]]}
+    return {"title": title, "question": question, "format": fmt, "lang": lang,
+            "chapters": [c for c in chapters if c["lines"]]}
 
 
 def ask_llm(llm, chapter, vo):
@@ -240,6 +243,23 @@ def plan(text, ep_id, studio, cfg_tts=None):
         shots[-1]["transition_out"] = {"type": "cut"}
     if (studio.get("format") or sc.get("format") or "").startswith(("short", "9:16", "vertical", "dikey")):
         apply_shorts(ep)
+    lang = (studio.get("lang") or sc.get("lang") or "en")[:2]
+    if lang != "en":
+        apply_language(ep, lang, studio)
+    return ep
+
+
+LANG_VOICES = {"tr": "tr_TR-fahrettin-medium"}   # Piper voices (local, free); Kokoro has no Turkish
+
+
+def apply_language(ep, lang, studio=None):
+    """Narration in another language: Piper voice, captions in that language. NASA searches and AI prompts should
+    still be written in English inside the tags ([NASA: ...], [AI: ...])."""
+    ep["episode"]["language"] = lang
+    pv = ((studio or {}).get("voices") or {}).get(lang) or LANG_VOICES.get(lang)
+    if not pv:
+        raise ValueError(f"no voice for language '{lang}' (add one under 'voices' in studio.json)")
+    ep["voice"] = {"engine": "piper", "voice": pv, "speed": ep.get("voice", {}).get("speed", 1.0)}
     return ep
 
 

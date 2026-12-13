@@ -37,7 +37,10 @@ BODIES = {
 }
 
 ALIASES = {"red planet": "mars", "the moon": "moon", "lunar": "moon", "jovian": "jupiter", "saturnian": "saturn",
-           "solar": "sun", "our planet": "earth", "blue planet": "earth"}
+           "solar": "sun", "our planet": "earth", "blue planet": "earth",
+           # Turkish scripts (LANG: tr). Güneş, Dünya and Ay are left out: they also mean sunshine, world and month.
+           "satürn": "saturn", "jüpiter": "jupiter", "venüs": "venus", "merkür": "mercury", "uranüs": "uranus",
+           "neptün": "neptune", "plüton": "pluto", "kızıl gezegen": "mars", "mavi gezegen": "earth"}
 
 
 COMPARISON = re.compile(r"\b(on|than|from|like|to|of|back on|here on|across|around) (the )?earth('s)?\b")

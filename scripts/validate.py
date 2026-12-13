@@ -37,8 +37,8 @@ def main():
     for k in ("id", "title", "central_question"):
         if not meta.get(k):
             E_(f"episode.{k} missing")
-    if meta.get("language") != "en":
-        E_("episode.language must be 'en'")
+    if meta.get("language") not in cfg.get("languages", ["en", "tr"]):
+        E_(f"episode.language must be one of {cfg.get('languages', ['en', 'tr'])}")
     beats = ep.get("beats", [])
     shots = ep.get("shots", [])
     if not beats: E_("beats[] missing")
