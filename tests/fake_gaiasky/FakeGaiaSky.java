@@ -47,6 +47,12 @@ public class FakeGaiaSky {
 
     public static class Time { public void stop_clock() { } }
 
+    static volatile boolean crosshair = true;
+
+    public static class Ui {
+        public void set_crosshair_visibility(boolean v) { crosshair = v; }
+    }
+
     public static class Camera {
         public void free_mode() { }
         public void set_fov(float deg) { if (deg < 1 || deg > 170) throw new IllegalArgumentException("fov"); }
@@ -84,6 +90,7 @@ public class FakeGaiaSky {
         public Time time = new Time();
         public Camera camera = new Camera();
         public Output output = new Output();
+        public Ui ui = new Ui();
     }
 
     public static class Entry { public ApiV2 apiv2 = new ApiV2(); }
@@ -104,7 +111,7 @@ public class FakeGaiaSky {
                 BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
                 String name = String.format("%s_%05d.png", prefix, ++seq);
                 ImageIO.write(img, "png", new File(path, name));
-                log.write(name + " " + pos[0] + " " + pos[1] + " " + pos[2] + "\n");
+                log.write(name + " " + pos[0] + " " + pos[1] + " " + pos[2] + " crosshair=" + crosshair + "\n");
                 log.flush();
             }
             if (pending) { output = true; pending = false; }

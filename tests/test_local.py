@@ -359,8 +359,10 @@ def test_gaiasky_films_every_pose_once(fake_gaiasky_classes, tmp_path, lag):
                             "stream=width,height,nb_read_frames", "-of", "csv=p=0", str(out)], capture_output=True, text=True)
     assert probe.stdout.strip() == "320,180,15"
     # the frames kept are exactly the planned poses, in order
-    saved = [list(map(float, l.split()[1:])) for l in log.read_text().splitlines()]
-    want = gaiasky_shot.poses_km(sp, [1.0e9, 2.0e7, 9.0e8], 58232.0, [0, 0, 0])
+    lines = log.read_text().splitlines()
+    assert all(l.endswith("crosshair=false") for l in lines)     # no marker drawn into any saved frame
+    saved = [list(map(float, l.split()[1:4])) for l in lines]
+    want = gaiasky_shot.poses_km(sp, [1.0e9, 2.0e7, 9.0e8], 58232.0, [0, 0, 0], 35.0)
     kept = saved[1:16] if len(saved) >= 17 else saved[:15]
     assert len(saved) in (16, 17)
     for got, (pos, _, _) in zip(kept, want):
@@ -404,12 +406,17 @@ def test_gaiasky_camera_looks_at_body_and_keeps_sun_side():
         assert abs(np.linalg.norm(d) - 1) < 1e-9 and abs(np.dot(d, u)) < 1e-9
         dist = np.linalg.norm(np.subtract(pos, c))
         assert 1.2 * r < dist < 50 * r                       # outside the planet, not lost in space
-    # the planned sun side (spec["sun"]) is turned toward the real Sun
-    co, si = gaiasky_shot.turn(sp, c, [0, 0, 0])
-    x, _, z = sp["sun"]
-    lit = np.array([x * co + z * si, -x * si + z * co])
-    real = -np.array([c[0], c[2]])
-    assert np.dot(lit, real) / np.linalg.norm(lit) / np.linalg.norm(real) > 0.999
+    # the real Sun ends up 35 degrees to the side of where the camera looks from on average, so the body is lit
+    # (Mac run 2026-12-13: with Blender's side light Enceladus was a black disc in Gaia Sky)
+    for move in ("orbit", "flyby", "approach", "rise", "pullback", "drift"):
+        sp2, _, _ = scenes.blender_spec("enceladus", move, 1.0, ROOT / "textures", {"fps": 30, "width": 320, "height": 180},
+                                        allow_download=False, log=lambda *a: None)
+        ps = gaiasky_shot.poses_km(sp2, c, r, [0, 0, 0])
+        cam = np.mean([np.subtract(p_, c) for p_, _, _ in ps], axis=0)
+        sun = -np.array(c, float)
+        h = lambda v: np.array([v[0], v[2]]) / np.linalg.norm([v[0], v[2]])
+        ang = np.degrees(np.arccos(np.clip(np.dot(h(cam), h(sun)), -1, 1)))
+        assert ang < 60, (move, ang)                                 # lit side faces the camera
 
 
 def test_gaiasky_first_then_blender_and_tag():

@@ -279,18 +279,71 @@ def _norm(v):
     return [x / n for x in v]
 
 
-def turn(spec, center, sun_pos):
-    """cos, sin of the turn about 'up' that puts the shot's planned sun side (spec["sun"]) toward the real Sun."""
+SUN_ANGLE_DEG = 35.0   # Gaia Sky: the real Sun this far to the side of the camera's average direction
+
+
+# Markers drawn into the picture (Mac run 2026-12-13: a blue X on the focused body, a yellow triangle at the edge).
+# Called only when this Gaia Sky version has the method; switched back on after the shot.
+OVERLAY_SETTERS = [("ui", "set_crosshair_visibility"), ("ui", "set_focus_crosshair_visibility"),
+                   ("ui", "set_closest_crosshair_visibility"), ("ui", "set_home_crosshair_visibility"),
+                   ("ui", "set_minimap_visibility"), ("graphics", "set_crosshair_visibility"),
+                   ("camera", "set_crosshair_visibility")]
+
+
+def _methods(s, module):
+    try:
+        return set(str(m.getName()) for m in s.do("list " + module, lambda a: getattr(a, module).getClass().getMethods()))
+    except Exception:
+        return set()
+
+
+def hide_overlays(s):
+    done = []
+    names = {m: _methods(s, m) for m in {m for m, _ in OVERLAY_SETTERS}}
+    if s.cfg.get("debug") or os.environ.get("GAIASKY_DEBUG"):
+        s.log("  gaiasky ui metotları: " + ", ".join(sorted(n for n in names.get("ui", ()) if "cross" in n or "visib" in n)))
+    for mod, meth in OVERLAY_SETTERS:
+        if meth in names.get(mod, ()):
+            try:
+                s.do(f"hide {mod}.{meth}", lambda a: getattr(getattr(a, mod), meth)(False))
+                done.append((mod, meth))
+            except GaiaSkyError:
+                pass
+    return done
+
+
+def restore_overlays(s, done):
+    for mod, meth in done:
+        try:
+            s.do(f"show {mod}.{meth}", lambda a: getattr(getattr(a, mod), meth)(True))
+        except GaiaSkyError:
+            pass
+
+
+def lit_sun(spec, angle_deg=SUN_ANGLE_DEG):
+    """Where the Sun should be in the shot's own frame for Gaia Sky. Blender's side light (spec["sun"], up to 110
+    degrees from the camera) works there because Blender adds soft fill light; space has none, so in Gaia Sky
+    (Mac run 2026-12-13) Enceladus came out as a black disc. Here the Sun sits angle_deg to the side of where
+    the camera looks from on average: most of the disc is lit, with a thin shadow line for shape."""
+    pos = spec["camera"]["pos"]
+    mx = sum(p[0] for p in pos) / len(pos)
+    mz = sum(p[2] for p in pos) / len(pos)
+    a = math.atan2(mx, mz) + math.radians(angle_deg)
+    return [math.sin(a), 0.2, math.cos(a)]
+
+
+def turn(spec, center, sun_pos, angle_deg=SUN_ANGLE_DEG):
+    """cos, sin of the turn about 'up' that puts the shot's lit side (lit_sun) toward the real Sun."""
     sv = [sun_pos[k] - center[k] for k in range(3)]
-    scene_sun = spec.get("sun", [0.9, 0.2, 0.35])
+    scene_sun = lit_sun(spec, angle_deg)
     rot = math.atan2(sv[0], sv[2]) - math.atan2(scene_sun[0], scene_sun[2])
     return math.cos(rot), math.sin(rot)
 
 
-def poses_km(spec, center, radius_km, sun_pos):
+def poses_km(spec, center, radius_km, sun_pos, angle_deg=SUN_ANGLE_DEG):
     """Camera (position, direction, up) per frame in Gaia Sky's internal frame, km. Y is taken as 'up'."""
     n = max(2, int(round(spec["duration"] * spec["fps"])))
-    c, s = turn(spec, center, sun_pos)
+    c, s = turn(spec, center, sun_pos, angle_deg)
 
     def place(v):
         x, y, z = v
@@ -328,7 +381,7 @@ def render(spec, body, out_mp4, cfg=None, log=print, session=None):
         center = list(s.do("body position", lambda a: a.scene.get_object_position(name, "km")))
         sunp = s.do("sun position", lambda a: a.scene.get_object_position("Sun", "km"))
         sunp = list(sunp) if sunp is not None else [0.0, 0.0, 0.0]
-        poses = poses_km(spec, center, r, sunp)
+        poses = poses_km(spec, center, r, sunp, float(cfg.get("sun_angle_deg", SUN_ANGLE_DEG)))
         shown = {}
         for k in HIDE:
             try:
@@ -336,6 +389,7 @@ def render(spec, body, out_mp4, cfg=None, log=print, session=None):
                 s.do("hide " + k, lambda a: a.scene.set_component_type_visibility(k, False))
             except GaiaSkyError:
                 pass                                    # a key this version does not know
+        overlays = hide_overlays(s)
         lens = float(spec["camera"].get("lens", 35))
         vfov = math.degrees(2 * math.atan(math.tan(math.atan(18.0 / lens)) * H / W))
         s.do("free camera", lambda a: a.camera.free_mode())
@@ -370,6 +424,7 @@ def render(spec, body, out_mp4, cfg=None, log=print, session=None):
                 s.do("show " + k, lambda a: a.scene.set_component_type_visibility(k, v))
             except GaiaSkyError:
                 pass
+        restore_overlays(s, overlays)
         if shot.error:
             raise GaiaSkyError(f"camera update failed: {shot.error}")
         if not finished:
