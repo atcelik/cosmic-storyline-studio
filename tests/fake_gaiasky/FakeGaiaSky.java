@@ -3,7 +3,7 @@
 // (parked camera runnables, then "draw", then save the frame if frame output is on) and logs every saved frame's
 // camera position, so the test can check that each saved frame shows the right pose.
 // Args: <port> <log file> [lag|wipe]   lag = frame output starts one frame after it is switched on;
-// wipe = once, forget every object handed to Python so far (seen with Gaia Sky 4.0.1 on the Mac).
+// wipe = once, forget every object handed to Python so far; drop = the first frame output setup fails the way calls failed on the Mac.
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileWriter;
@@ -18,13 +18,14 @@ public class FakeGaiaSky {
     static volatile boolean output = false, pending = false;
     static int w = 64, h = 36, seq = 0;
     static String path = ".", prefix = "frame";
-    static boolean lag = false, wipe = false, wiped = false;
+    static boolean lag = false, wipe = false, wiped = false, drop = false, dropped = false;
     static ClientServer cs;
     static FileWriter log;
 
     public static class Base {
         public String get_version_number() { return "4.0.1-fake"; }
-        public void sleep(double s) { try { Thread.sleep((long) (s * 100)); } catch (InterruptedException e) { } }
+        public void sleep(double s) {
+            try { Thread.sleep((long) (s * 100)); } catch (InterruptedException e) { } }
         public void park_camera_runnable(String id, Runnable r) { synchronized (runnables) { runnables.put(id, r); } }
         public void remove_runnable(String id) { synchronized (runnables) { runnables.remove(id); } }
     }
@@ -65,6 +66,7 @@ public class FakeGaiaSky {
 
     public static class Output {
         public void configure_frame_output(int width, int height, int fps, String p, String pre) {
+            if (drop && !dropped) { dropped = true; throw new RuntimeException("Target Object ID does not exist for this gateway :o74"); }
             w = width; h = height; path = p; prefix = pre;
         }
         public void configure_frame_output(int width, int height, double fps, String p, String pre) {
@@ -91,6 +93,7 @@ public class FakeGaiaSky {
         log = new FileWriter(a[1]);
         lag = a.length > 2 && a[2].equals("lag");
         wipe = a.length > 2 && a[2].equals("wipe");
+        drop = a.length > 2 && a[2].equals("drop");
         cs = new ClientServer.ClientServerBuilder(new Entry()).javaPort(port).pythonPort(port + 1).build();
         cs.startServer(true);
         while (true) {

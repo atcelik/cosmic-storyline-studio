@@ -327,7 +327,7 @@ def fake_gaiasky_classes(tmp_path_factory):
 def _start_fake(cp, tmp_path, lag=False):
     port = _free_port()
     log = tmp_path / "saved.txt"
-    mode = {True: ["lag"], False: [], "wipe": ["wipe"]}[lag]
+    mode = {True: ["lag"], False: [], "wipe": ["wipe"], "drop": ["drop"]}[lag]
     p = subprocess.Popen(["java", "-cp", cp, "FakeGaiaSky", str(port), str(log)] + mode)
     for _ in range(100):
         if gaiasky_shot._port_open(port):
@@ -342,13 +342,14 @@ def _gs_spec(duration=0.5):
     return sp
 
 
-@pytest.mark.parametrize("lag", [False, True, "wipe"])
+@pytest.mark.parametrize("lag", [False, True, "wipe", "drop"])
 def test_gaiasky_films_every_pose_once(fake_gaiasky_classes, tmp_path, lag):
     p, port, log = _start_fake(fake_gaiasky_classes, tmp_path, lag)
     try:
         sp = _gs_spec()
-        cfg = {"port": port, "warmup": 0.0}
-        out = gaiasky_shot.render(sp, "saturn", tmp_path / "3d_g01.mp4", cfg, log=lambda *a: None)
+        cfg = {"port": port, "warmup": 0.0, "reconnect_wait": 0.2}
+        said = []
+        out = gaiasky_shot.render(sp, "saturn", tmp_path / "3d_g01.mp4", cfg, log=said.append)
     finally:
         p.kill()
     probe = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
@@ -362,6 +363,7 @@ def test_gaiasky_films_every_pose_once(fake_gaiasky_classes, tmp_path, lag):
     for got, (pos, _, _) in zip(kept, want):
         assert np.allclose(got, pos, rtol=1e-9)
     assert not (tmp_path / "_3d_g01_gaiasky").exists()          # frames cleaned up
+    assert any("yeniden bağlanılıyor" in m for m in said) == (lag == "drop")   # the lost object was got back
 
 
 def test_gaiasky_missing_body_only_skips_that_clip(fake_gaiasky_classes, tmp_path):
@@ -384,6 +386,7 @@ def test_gaiasky_not_installed_is_an_error_not_a_hang(tmp_path, monkeypatch):
     pytest.importorskip("py4j")
     monkeypatch.setattr(gaiasky_shot, "MAC_APPS", [])
     monkeypatch.setattr(gaiasky_shot, "SEARCH_DIRS", [str(tmp_path / "none")])
+    monkeypatch.setattr(gaiasky_shot, "_running", lambda: False)
     monkeypatch.setenv("PATH", "/nonexistent")
     with pytest.raises(gaiasky_shot.GaiaSkyError):
         gaiasky_shot.Session({"port": _free_port()}, log=lambda *a: None)
@@ -420,19 +423,13 @@ def test_gaiasky_first_then_blender_and_tag():
     assert ep["shots"][0]["visual"]["gen"]["renderer"] == "gaiasky"
 
 
-def test_gaiasky_found_by_other_names_or_running(tmp_path, monkeypatch, fake_gaiasky_classes):
+def test_gaiasky_found_by_other_names_or_running(tmp_path, monkeypatch):
     # Mac run 2026-12-13: Gaia Sky was running (opened from the dmg), but not at /Applications/Gaia Sky.app
     monkeypatch.setattr(gaiasky_shot, "MAC_APPS", [])
     vol = tmp_path / "Volumes" / "gaiasky_4.0.1"; (vol / "Gaia Sky 4.0.1.app").mkdir(parents=True)
     monkeypatch.setattr(gaiasky_shot, "SEARCH_DIRS", [str(tmp_path / "Applications"), str(tmp_path / "Volumes" / "*")])
-    path = os.environ["PATH"]
     monkeypatch.setenv("PATH", "/nonexistent")
-    cfg = {"port": _free_port()}
-    assert gaiasky_shot.find_app(cfg) == str(vol / "Gaia Sky 4.0.1.app")
-    monkeypatch.setenv("PATH", path)
-    p, port, _ = _start_fake(fake_gaiasky_classes, tmp_path)
-    try:
-        monkeypatch.setattr(gaiasky_shot, "SEARCH_DIRS", [])
-        assert gaiasky_shot.find_app({"port": port}) == f"running (port {port})"
-    finally:
-        p.kill()
+    monkeypatch.setattr(gaiasky_shot, "_running", lambda: False)
+    assert gaiasky_shot.find_app({}) == str(vol / "Gaia Sky 4.0.1.app")
+    monkeypatch.setattr(gaiasky_shot, "_running", lambda: True)          # found by its process, no connection made
+    assert gaiasky_shot.find_app({}) == "running"

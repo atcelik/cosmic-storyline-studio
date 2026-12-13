@@ -77,8 +77,8 @@ def find_app(cfg=None):
         return "custom"
     if cfg.get("app") and Path(cfg["app"]).expanduser().exists():
         return str(Path(cfg["app"]).expanduser())
-    if _port_open(int(cfg.get("port", PORT))):
-        return f"running (port {int(cfg.get('port', PORT))})"
+    if _running():
+        return "running"
     for a in MAC_APPS:
         if Path(a).exists():
             return a
@@ -87,6 +87,16 @@ def find_app(cfg=None):
         if p:
             return p
     return _find_bundle()
+
+
+def _running():
+    """Gaia Sky's process is up. Checked by process list, never by connecting: on the Mac (4.0.1) a bare connection to
+    its scripting port seems to make Gaia Sky reset the objects it had handed out (Target Object ID does not exist)."""
+    try:
+        r = subprocess.run(["pgrep", "-fil", "gaiasky|gaia sky"], capture_output=True, text=True, timeout=5)
+        return any("pgrep" not in l and "python" not in l.lower() for l in r.stdout.splitlines())
+    except Exception:
+        return False
 
 
 def _port_open(port):
@@ -107,41 +117,71 @@ def launch_command(app, cfg):
 class Session:
     """Py4J connection to Gaia Sky (started here if it is not running).
 
-    Mac run 2026-12-13 (Gaia Sky 4.0.1): an API object fetched once and kept ("o5") later no longer existed on the
-    Java side. So: Python never tells Java to drop objects (enable_memory_management=False; py4j otherwise sends
-    those deletes from a separate thread/connection), the API modules are fetched again for every use (properties
-    below), and nothing probes the port with a bare socket right before connecting."""
+    Mac runs 2026-12-13 (Gaia Sky 4.0.1): calls failed with 'Target Object ID does not exist' although the same calls
+    work in a plain script. So every call goes through do(step, fn): API objects are fetched fresh, and when Gaia Sky
+    has forgotten an object or dropped the connection, the session reconnects once and repeats that step. A step that
+    still fails is named in the error. Nothing here opens a bare socket to the scripting port."""
 
     def __init__(self, cfg, log=print):
         try:
-            from py4j.clientserver import ClientServer, JavaParameters, PythonParameters
+            import py4j  # noqa: F401
         except ImportError as e:
             raise GaiaSkyError("py4j is not installed (pip install py4j)") from e
-        port = int(cfg.get("port", PORT))
-        self.gw = ClientServer(
-            java_parameters=JavaParameters(port=port, auto_convert=True, auto_field=True,
-                                           enable_memory_management=False),
-            python_parameters=PythonParameters(port=int(cfg.get("python_port", port + 1))))
+        self.cfg, self.log, self.gw = cfg, log, None
+        self.port = int(cfg.get("port", PORT))
         t0, launched = time.time(), False
         while True:
             try:
+                self._connect()
                 self.version = str(self.api.base.get_version_number())
                 break
-            except Exception as e:  # not running yet, or the port opens before the scene has finished loading
-                if not launched and not _port_open(port):
+            except Exception as e:  # not running yet, or still loading
+                self.close()
+                if not launched and not _running():
                     app = find_app(cfg)
-                    if not app or app.startswith("running"):
-                        self.close()
+                    if not app or app == "running":
                         raise GaiaSkyError("Gaia Sky is not running and was not found "
                                            "(open it, or set gaiasky.app in studio.json)")
                     log("  gaiasky: Gaia Sky başlatılıyor (ilk açılış bir-iki dakika sürebilir)")
                     subprocess.Popen(launch_command(app, cfg), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     launched = True
                 if time.time() - t0 > float(cfg.get("start_timeout", 240)):
-                    self.close()
                     raise GaiaSkyError(f"Gaia Sky does not answer scripting calls ({type(e).__name__}); is it on its "
                                        "welcome screen? Start it once by hand and download the base data")
                 time.sleep(2)
+
+    def _connect(self):
+        from py4j.clientserver import ClientServer, JavaParameters, PythonParameters
+        self.gw = ClientServer(
+            java_parameters=JavaParameters(port=self.port, auto_convert=True, auto_field=True,
+                                           enable_memory_management=False),
+            python_parameters=PythonParameters(port=int(self.cfg.get("python_port", self.port + 1))))
+
+    def reconnect(self):
+        self.close()
+        time.sleep(float(self.cfg.get("reconnect_wait", 2.0)))
+        self._connect()
+        self.version = str(self.api.base.get_version_number())
+
+    def do(self, step, fn):
+        """fn(api) for one named step; on a lost object or connection: reconnect once and repeat it."""
+        if self.cfg.get("debug") or os.environ.get("GAIASKY_DEBUG"):
+            self.log(f"  gaiasky adım: {step}")
+        try:
+            return fn(self.api)
+        except Exception as e:
+            msg = str(e)
+            lost = "Target Object ID does not exist" in msg or type(e).__name__ in ("Py4JNetworkError", "ConnectionRefusedError",
+                                                                                     "ConnectionResetError", "BrokenPipeError")
+            if not lost:
+                raise GaiaSkyError(f"step '{step}': {msg.splitlines()[0] if msg else type(e).__name__}") from e
+            self.log(f"  gaiasky: '{step}' adımında bağlantı nesnesi kayboldu, yeniden bağlanılıyor")
+            try:
+                self.reconnect()
+                return fn(self.api)
+            except Exception as e2:
+                m2 = str(e2).splitlines()[0] if str(e2) else type(e2).__name__
+                raise GaiaSkyError(f"step '{step}' failed again after reconnecting: {m2}") from e2
 
     # fresh API objects on every use (see the class note)
     @property
@@ -175,10 +215,22 @@ class Session:
         return a
 
     def close(self):
-        try:
-            self.gw.shutdown()
-        except Exception:
-            pass
+        """Close only our side. Never gw.shutdown(): that tells Gaia Sky's own scripting server to shut down, after
+        which Gaia Sky starts a new one that no longer knows the objects handed out before."""
+        if self.gw is None:
+            return
+        gw = self.gw
+
+        def _close():
+            for fn in (lambda: gw.close(keep_callback_server=True), gw.shutdown_callback_server):
+                try:
+                    fn()
+                except Exception:
+                    pass
+        th = threading.Thread(target=_close, daemon=True)   # py4j's close can block on a socket: never wait long
+        th.start()
+        th.join(3.0)
+        self.gw = None
 
 
 class _Shot:
@@ -268,51 +320,54 @@ def render(spec, body, out_mp4, cfg=None, log=print, session=None):
     name = NAMES[body]
     W, H, fps = int(spec["width"]), int(spec["height"]), int(spec["fps"])
     try:
-        r = float(s.scene.get_object_radius(name))
+        r = float(s.do("radius", lambda a: a.scene.get_object_radius(name)))
         if r <= 0:
             raise MissingBody(f"'{name}' is not in Gaia Sky's loaded data")
-        s.time.stop_clock()
-        center = list(s.scene.get_object_position(name, "km"))
-        sunp = s.scene.get_object_position("Sun", "km")
+        s.do("stop clock", lambda a: a.time.stop_clock())
+        center = list(s.do("body position", lambda a: a.scene.get_object_position(name, "km")))
+        sunp = s.do("sun position", lambda a: a.scene.get_object_position("Sun", "km"))
         sunp = list(sunp) if sunp is not None else [0.0, 0.0, 0.0]
         poses = poses_km(spec, center, r, sunp)
         shown = {}
         for k in HIDE:
             try:
-                shown[k] = bool(s.scene.get_component_type_visibility(k))
-                s.scene.set_component_type_visibility(k, False)
-            except Exception:
-                pass
+                shown[k] = bool(s.do("visibility", lambda a: a.scene.get_component_type_visibility(k)))
+                s.do("hide " + k, lambda a: a.scene.set_component_type_visibility(k, False))
+            except GaiaSkyError:
+                pass                                    # a key this version does not know
         lens = float(spec["camera"].get("lens", 35))
         vfov = math.degrees(2 * math.atan(math.tan(math.atan(18.0 / lens)) * H / W))
-        s.camera.free_mode()
-        s.camera.set_fov(float(vfov))
+        s.do("free camera", lambda a: a.camera.free_mode())
+        s.do("field of view", lambda a: a.camera.set_fov(float(vfov)))
         p0, d0, u0 = poses[0]
-        cam = s.camera
-        cam.set_position(s.arr(p0), "km", True)
-        cam.set_direction(s.arr(d0), True)
-        cam.set_up(s.arr(u0), True)
-        s.base.sleep(float(cfg.get("warmup", 3.0)))           # textures stream in
+
+        def first_pose(a):
+            a.camera.set_position(s.arr(p0), "km", True)
+            a.camera.set_direction(s.arr(d0), True)
+            a.camera.set_up(s.arr(u0), True)
+        s.do("first camera pose", first_pose)
+        time.sleep(float(cfg.get("warmup", 3.0)))     # textures stream in (a plain wait: no Gaia Sky call needed)
         prefix = "cs" + out_mp4.stem.replace("_", "")
-        s.output.configure_frame_output(W, H, fps, str(work.resolve()), prefix)
+        s.do("frame output setup", lambda a: a.output.configure_frame_output(W, H, fps, str(work.resolve()), prefix))
         try:
-            s.output.reset_frame_output_sequence_number()
-        except Exception:
+            s.do("frame numbering", lambda a: a.output.reset_frame_output_sequence_number())
+        except GaiaSkyError:
             pass
         log(f"  gaiasky: {out_mp4.name} ({len(poses)} kare) Gaia Sky'da çekiliyor")
         shot = _Shot(s, poses)
-        s.base.park_camera_runnable("cosmic_storyline_shot", shot)
+        s.do("start shot", lambda a: a.base.park_camera_runnable("cosmic_storyline_shot", shot))
         limit = float(cfg.get("seconds_per_frame", 2.0)) * (len(poses) + 2) + 60
         finished = shot.done.wait(limit)
-        try:
-            s.base.remove_runnable("cosmic_storyline_shot")
-            s.output.frame_output(False)
-        except Exception:
-            pass
+        for step, fn in (("stop shot", lambda a: a.base.remove_runnable("cosmic_storyline_shot")),
+                         ("frame output off", lambda a: a.output.frame_output(False))):
+            try:
+                s.do(step, fn)
+            except GaiaSkyError:
+                pass
         for k, v in shown.items():
             try:
-                s.scene.set_component_type_visibility(k, v)
-            except Exception:
+                s.do("show " + k, lambda a: a.scene.set_component_type_visibility(k, v))
+            except GaiaSkyError:
                 pass
         if shot.error:
             raise GaiaSkyError(f"camera update failed: {shot.error}")
