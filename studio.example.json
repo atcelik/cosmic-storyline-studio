@@ -30,6 +30,9 @@
 
   "three_d": {"renderer": "auto", "blender_path": null, "engine": "EEVEE", "samples": 64, "download_textures": true},
 
+  "celestia": {"enabled": true, "app": "/Applications/Celestia.app", "screenshot_dirs": [], "warmup": 4.0,
+               "first_frame_timeout": 120, "seconds_per_frame": 2.0},
+
   "nasa": {"search": true},
 
   "music": {"file": null, "credit": "", "license": "", "gain_db": -20, "generate": true},

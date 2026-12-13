@@ -21,6 +21,9 @@ from pathlib import Path
 
 import bpy
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from camera_path import arc_table, catmull, u_at  # noqa: E402
+
 
 def args():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
@@ -30,38 +33,6 @@ def args():
         x, y = a[a.index("--frames") + 1].split(":")
         frames = (int(x), int(y))
     return spec, out, frames, preview
-
-
-def catmull(points, u):
-    """Point on a Catmull-Rom spline through `points` at u in 0..1."""
-    n = len(points)
-    if n == 1:
-        return points[0]
-    f = u * (n - 1)
-    i = min(int(f), n - 2)
-    t = f - i
-    p0, p1, p2, p3 = points[max(i - 1, 0)], points[i], points[i + 1], points[min(i + 2, n - 1)]
-    return [0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t
-                   + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t ** 3) for k in range(3)]
-
-
-def arc_table(points, n=400):
-    """Map normalised arc length -> spline parameter, so the camera moves at constant speed."""
-    pts = [catmull(points, i / n) for i in range(n + 1)]
-    acc = [0.0]
-    for a, b in zip(pts, pts[1:]):
-        acc.append(acc[-1] + math.dist(a, b))
-    tot = acc[-1] or 1.0
-    return [x / tot for x in acc]
-
-
-def u_at(table, s):
-    n = len(table) - 1
-    for i in range(n):
-        if table[i + 1] >= s:
-            seg = table[i + 1] - table[i] or 1.0
-            return (i + (s - table[i]) / seg) / n
-    return 1.0
 
 
 def yup(v):

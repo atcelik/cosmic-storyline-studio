@@ -10,7 +10,7 @@ script.txt ─► studio.py new ─► episode.json + plan.txt ─► studio.py 
                      NASA search (get_assets + apply_bundle) ── not found ─► AI image (or 3D if AI is off)
                      AI image (mflux FLUX.2 klein 4B) ─► 2.5D depth move (local/depth_video.py) ─► clip
                      [AI-VIDEO] (opt-in) ─► ComfyUI workflow (e.g. Wan 2.2 TI2V 5B) ─► clip, slowed to fit
-                     3D group ─► Blender (local/blender_scene.py, EEVEE/Metal) or scripts/space3d.py (CPU) ─► clip
+                     3D group ─► Celestia (window open, CELX script + screenshots) ─► Blender ─► scripts/space3d.py (CPU) ─► clip
 ```
 
 | File | Role |
@@ -22,6 +22,8 @@ script.txt ─► studio.py new ─► episode.json + plan.txt ─► studio.py 
 | `local/comfy.py` | ComfyUI API client (upload, queue, poll, download) for real AI video |
 | `local/scenes.py`, `local/textures.py` | 3D presets (approach, orbit, flyby, rise, pullback, drift), planet maps, star sky |
 | `local/blender_scene.py`, `local/blender_run.py` | Blender scene from JSON, resumable PNG frames → mp4 |
+| `local/celestia_shot.py` | CELX script per 3D shot (paused time, labels off, camera path turned so the planned sun side faces the real Sun, one screenshot per frame), opened with `open -a Celestia`; screenshots collected, cropped to 16:9, joined; any failure → Blender |
+| `local/camera_path.py` | constant-speed Catmull-Rom camera path shared by Blender and Celestia |
 | `local/ambient.py` | own-work ambient music bed when no music file is set |
 | `studio.example.json` | settings template (copy to `studio.json`) · `config.local.json` Mac fonts |
 
@@ -34,11 +36,13 @@ script.txt ─► studio.py new ─► episode.json + plan.txt ─► studio.py 
   `textures/<body>.jpg` win; a procedural stand-in is used (and named) when neither exists.
 
 ## Status (2026-12-13, build sandbox x86_64 Linux, 4 cores)
-- TESTED: `tests/test_local.py` (12 pass: planner, body detection, validator on a planned episode, 3D specs, depth clip,
+- TESTED: `tests/test_local.py` (17 pass; the Celestia script runs under Lua 5.5 (lupa) against a mock CELX API, and the Celestia
+  collector/encoder and its timeout fallback run with a fake app; planner, body detection, validator on a planned episode, 3D specs, depth clip,
   mflux command template with a stub, ComfyUI round trip and Draw Things against fake servers, Blender clip through the
   `bpy` 5.0.1 module with Cycles CPU). Two end-to-end draft runs of `examples/ornek_senaryo.txt` (placeholder images,
   dummy voice, CPU 3D): 1080p/540p mp4, h264+aac, −14.2 LUFS, duration = timeline. Existing `tests/smoke.py` still passes.
   Blender preview frames checked by eye (Saturn with rings and shadow, Earth with atmosphere, Mars rise).
 - NOT TESTED: anything on macOS; mflux real generation; Draw Things and ComfyUI real servers; Wan 2.2 workflow;
   Kokoro voice; Depth Anything model; NASA search from this machine (network blocked, fallback path tested);
-  Solar System Scope downloads; Blender EEVEE (needs a GPU); `local/setup_mac.sh`.
+  Solar System Scope downloads; Blender EEVEE (needs a GPU); `local/setup_mac.sh`; real Celestia (whether
+  `open -a Celestia shot.celx` runs the script, where it saves screenshots, label/flag names in that version).

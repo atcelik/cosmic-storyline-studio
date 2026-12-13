@@ -60,5 +60,6 @@
 - Image-to-video default is a 2.5D depth camera move (seconds per clip). Real local video models were measured by others at
   20–25 min per second of footage (Wan 2.2 5B / SkyReels 1.3B on a 16 GB Mac mini M4) and over an hour for 2 s of Wan 2.2 14B
   on a 64 GB M1 Max; so `[AI-VIDEO]` through ComfyUI is opt-in, max 3 shots per episode, and slowed to fit the shot.
-- Celestia is not in the automatic path: it has no headless render mode. Blender covers the 3D shots.
+- Celestia: no headless mode, but the owner's Mac has a screen, so 3D shots are filmed in the open Celestia window by a generated CELX script (owner OK 2026-12-13); Blender is the fallback.
 - Status: see `docs/MAC_LOCAL.md` (tested in a Linux sandbox; nothing run on macOS yet).
+- 2026-12-13 (later): owner declined the fast distilled Wan 2.2 build; AI video stays as it was (opt-in ComfyUI workflow).

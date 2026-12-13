@@ -14,8 +14,10 @@ fi
 echo "== 1/6 Homebrew packages: ffmpeg, espeak-ng, uv"
 brew install ffmpeg espeak-ng uv
 
-echo "== 2/6 Blender (3D scenes)"
+echo "== 2/6 Blender and Celestia (3D scenes)"
 if [[ -d /Applications/Blender.app ]]; then echo "Blender already installed"; else brew install --cask blender; fi
+if [[ -d /Applications/Celestia.app ]]; then echo "Celestia already installed"
+else brew install --cask celestia || echo "Celestia could not be installed by Homebrew: download it from celestiaproject.space (see the guide). Without it, 3D shots use Blender."; fi
 
 echo "== 3/6 Python 3.12 environment (.venv) and packages"
 uv venv -p 3.12 .venv

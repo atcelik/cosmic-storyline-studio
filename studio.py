@@ -49,6 +49,9 @@ def doctor(_a=None):
     from blender_run import find_blender
     bl = find_blender(st.get("three_d", {}).get("blender_path"))
     say(f"  {ok(bl)} Blender           {bl[0] if bl else 'blender.org > Download > macOS Apple Silicon; yoksa CPU 3D (space3d) kullanılır'}")
+    import celestia_shot
+    ca = celestia_shot.find_app(st.get("celestia", {}))
+    say(f"  {ok(ca)} Celestia          {ca or 'celestiaproject.space > Download > macOS; yoksa 3D sahneler Blender ile çekilir'}")
     es = shutil.which("espeak-ng"); say(f"  {ok(es)} espeak-ng         {es or 'brew install espeak-ng (Kokoro için)'}")
     try:
         import kokoro  # noqa: F401
@@ -283,36 +286,60 @@ def visuals(ep_dir, st, cfg, a):
     save_json(ep_json, ep)
 
     # 4) 3D scenes (one clip per group of shots, exactly as long as those shots)
+    #    order: Celestia (window open on the Mac, real planets and moons) -> Blender -> CPU renderer (space3d)
     from blender_run import find_blender, render_blender, render_space3d
     from scenes import blender_spec, space3d_spec
+    import celestia_shot
     td = st.get("three_d", {})
+    cel = st.get("celestia", {})
     groups = {}
     for s in ep["shots"]:
         g = s["visual"].get("gen", {})
         if g.get("kind") == "3d":
             groups.setdefault(g["group"], {"gen": g, "shots": []})["shots"].append(s)
     if groups:
-        bl = None if td.get("renderer") == "space3d" else find_blender(td.get("blender_path"))
-        say(f"\n== 3D sahneler ({len(groups)} klip, {'Blender' if bl else 'CPU (space3d)'})")
-        if td.get("renderer") == "blender" and not bl:
+        renderer = td.get("renderer", "auto")
+        bl = None if renderer == "space3d" else find_blender(td.get("blender_path"))
+        cel_ok = cel.get("enabled", True) and renderer in ("auto", "celestia") and celestia_shot.find_app(cel) is not None
+        names = (["Celestia"] if cel_ok else []) + (["Blender"] if bl else []) + ([] if bl else ["CPU (space3d)"])
+        say(f"\n== 3D sahneler ({len(groups)} klip; sıra: {' > '.join(names)})")
+        if renderer == "blender" and not bl:
             sys.exit("studio.json'da renderer=blender ama Blender bulunamadı (three_d.blender_path).")
         credits = set()
         for n, (gid, G) in enumerate(sorted(groups.items())):
             secs = sum(T[s["id"]]["dur"] - T[s["id"]]["trans_d"] for s in G["shots"]) + 1.0
             out = assets / f"3d_{gid}.mp4"
+            body = G["gen"]["body"]
             r_cfg = {"fps": cfg["fps"], "width": cfg["width"] // (2 if a.draft else 1),
                      "height": cfg["height"] // (2 if a.draft else 1), "engine": td.get("engine", "EEVEE"),
                      "samples": td.get("samples", 64) // (4 if a.draft else 1)}
-            spec, credit, real = blender_spec(G["gen"]["body"], G["gen"]["move"], secs, ROOT / "textures", r_cfg, seed=n,
+            spec, credit, real = blender_spec(body, G["gen"]["move"], secs, ROOT / "textures", r_cfg, seed=n,
                                               allow_download=td.get("download_textures", True), log=say)
-            key = json.dumps([spec, bool(bl)], sort_keys=True)
+            key = json.dumps(spec, sort_keys=True)
             kf = out.with_suffix(".key")
-            if not (out.exists() and kf.exists() and kf.read_text() == key):
-                if bl:
-                    render_blender(spec, out, bl, log=say)
-                else:
-                    render_space3d(space3d_spec(spec), out, a.draft, log=say)
-                kf.write_text(key)
+            cached = out.exists() and kf.exists() and json.loads(kf.read_text()).get("spec") == key
+            used = json.loads(kf.read_text()).get("renderer") if cached else None
+            if not cached:
+                want_cel = celestia_shot.supported(body) and (cel_ok or (G["gen"].get("renderer") == "celestia"
+                                                                          and celestia_shot.find_app(cel)))
+                if want_cel:
+                    try:
+                        celestia_shot.render(spec, body, out, cel, log=say)
+                        used = "celestia"
+                    except celestia_shot.CelestiaError as e:
+                        say(f"  UYARI: Celestia çekimi olmadı ({e}). Bu klip ve bu çalıştırmadaki diğer 3D klipler Blender (yoksa CPU) ile yapılacak.")
+                        cel_ok = False
+                        G["gen"].pop("renderer", None)
+                if not used:
+                    if bl:
+                        render_blender(spec, out, bl, log=say)
+                        used = "blender"
+                    else:
+                        render_space3d(space3d_spec(spec), out, a.draft, log=say)
+                        used = "space3d"
+                kf.write_text(json.dumps({"spec": key, "renderer": used}))
+            if used == "celestia":
+                credit = celestia_shot.CREDIT
             credits.add(credit)
             for k, s in enumerate(G["shots"]):
                 s["visual"]["file"] = f"assets/{out.name}"
