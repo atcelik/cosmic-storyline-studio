@@ -155,7 +155,8 @@ class Session:
         self.gw = ClientServer(
             java_parameters=JavaParameters(port=self.port, auto_convert=True, auto_field=True,
                                            enable_memory_management=False),
-            python_parameters=PythonParameters(port=int(self.cfg.get("python_port", self.port + 1))))
+            python_parameters=PythonParameters(port=int(self.cfg.get("python_port", self.port + 1)),
+                                               daemonize=True, daemonize_connections=True))   # never block exit
 
     def reconnect(self):
         self.close()
@@ -222,7 +223,7 @@ class Session:
         gw = self.gw
 
         def _close():
-            for fn in (lambda: gw.close(keep_callback_server=True), gw.shutdown_callback_server):
+            for fn in (gw.shutdown_callback_server, lambda: gw.close(keep_callback_server=True)):
                 try:
                     fn()
                 except Exception:
