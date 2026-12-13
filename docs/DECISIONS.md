@@ -64,3 +64,17 @@
 - (superseded) Celestia: no headless mode, but the owner's Mac has a screen, so 3D shots are filmed in the open Celestia window by a generated CELX script (owner OK 2026-12-13); Blender is the fallback.
 - Status: see `docs/MAC_LOCAL.md` (tested in a Linux sandbox; nothing run on macOS yet).
 - 2026-12-13 (later): owner declined the fast distilled Wan 2.2 build; AI video stays as it was (opt-in ComfyUI workflow).
+
+## 2026-12-13 — script skill (owner request)
+- Owner asked for his own Claude skill that writes the English documentary scripts. Added `skills/belgesel-senaryo/`
+  (`SKILL.md` + `check_script.py`), built from the research doc "Belgesel senaryo skill'i için araştırma".
+- Owner rules it follows: one big question and one journey per video; an everyday comparison for every big number;
+  1,200–1,400 words for ~11 min; a short pause after big facts; English, short sentences, "we", no hype, honest
+  "we don't know yet"; AI images at most 35 %; no subscribe call unless he asks for that video.
+- Owner rule: nothing is placed next to claims in the script. Sources are listed only in the `SOURCES:` block at the end,
+  which now reaches the video description (`episode.sources` → `meta.py`). This supersedes per-shot `claims[]` for
+  episodes planned from a script; the validator no longer warns about numbers without claims when `sources` exists.
+- New planner tags: `[PAUSE]` / `[PAUSE: s]` (ends the shot, adds `pause_after` seconds of silence, 0.3–3 s) and
+  `[TEXT: …]` (`on_screen_text`, ≤ 6 words). The old 140–160 wpm / 1,600–1,800 word figures in RETENTION_STANDARD and
+  CHATGPT_HANDOFF stay superseded by the 2026-11-22 slow-pace decision.
+- Sample: `examples/titan_senaryo.txt` (Titan's methane rain), written with the skill; checker PASS, plans to 109 shots, ~10.7 min.

@@ -1,0 +1,134 @@
+TITLE: Why Is It Still Raining on Titan?
+QUESTION: Sunlight should have used up Titan's methane long ago. So why does it still rain there?
+
+# Rain on another world
+On a moon of Saturn, it rains. [3D: titan approach]
+Not water. The rain is methane, the main gas in the natural gas many of us cook with. [TEXT: Methane rain] [NASA: Titan clouds Cassini]
+And by everything we know, that rain should be gone. [PAUSE] [3D: titan orbit]
+High in Titan's sky, sunlight breaks methane apart, and the pieces do not come back. [NASA: Titan haze layers Cassini]
+That limits its life in the air to tens of millions of years. [3D: titan rise]
+It sounds like a long time. But our Solar System is about 4.6 billion years old. [3D: sun pullback]
+On that clock, Titan's methane should have run out many times over. [PAUSE] [NASA: Titan full disk Cassini]
+Yet the clouds are still there. The rivers are still there. The seas are still there. [NASA: Titan seas radar Cassini]
+So where does the methane come from? [3D: saturn flyby]
+This is the story of a probe that fell through orange fog. Of seas made of liquid gas. And of a sky that may be running dry. [NASA: Titan Cassini true color]
+To follow it, we have to go to Saturn. [3D: saturn approach]
+
+# Bigger than a planet | But first, we had to see through the haze.
+Titan was discovered in 1655 by the Dutch astronomer Christiaan Huygens. [NASA: Titan Saturn rings Cassini]
+Three and a half centuries later, a probe carrying his name would land there. [NASA: Huygens probe]
+It is Saturn's largest moon, about 5,150 kilometres across. [TEXT: 5,150 km] [3D: titan orbit]
+That makes it bigger than the planet Mercury. [3D: mercury approach]
+Yet it has only about one forty-fifth of Earth's mass. [3D: earth drift]
+It circles Saturn about once every sixteen days, always turning the same face toward it. [3D: saturn orbit]
+Together they travel almost ten times farther from the Sun than we are. [3D: saturn pullback]
+Out there, the ground sits at about minus 180 degrees Celsius. [TEXT: -180 °C] [NASA: Titan surface Huygens]
+At that cold, methane, a gas on Earth, can fall as liquid. [NASA: Titan clouds north pole Cassini]
+Titan is wrapped in a thick orange sky of nitrogen and methane. [3D: titan drift]
+That sky reaches about ten times higher above the ground than Earth's does. [NASA: Titan atmosphere limb Cassini]
+At the surface, the air presses about one and a half times harder than ours. [3D: titan approach]
+Standing there would feel like swimming fifteen metres down in the sea. [AI: a diver fifteen metres under a calm blue sea, sunlight fading from above, photorealistic]
+That haze hides the ground from ordinary cameras. [NASA: Titan haze Voyager]
+So we sent a machine to fall through it. [3D: saturn approach]
+
+# The landing | So in 2005, a probe dropped out of the sky.
+On the fourteenth of January 2005, the European probe Huygens entered Titan's air. [TEXT: 14 January 2005] [NASA-VIDEO: Huygens descent Titan]
+Above it, NASA's Cassini spacecraft was passing by, ready to relay every word. [3D: saturn orbit]
+For about two and a half hours, it drifted down under a parachute. [NASA: Huygens parachute descent]
+On the way, winds pushed it sideways at up to 430 kilometres an hour. [3D: titan flyby]
+All the while, it measured the air. [NASA: Huygens descent images Titan]
+Methane grew richer the lower it fell. [3D: titan rise]
+About seven kilometres up, the air could hold no more of it. [TEXT: 7 km] [NASA: Huygens descent Titan haze]
+That is the height where methane clouds can form. [PAUSE] [NASA: Titan clouds Cassini]
+Its cameras looked down on a landscape no one had ever seen. [NASA: Huygens descent mosaic Titan]
+Then it touched down. [PAUSE] [NASA: Huygens Titan surface image]
+It became the most distant human-made object ever to land on another world. [3D: titan pullback]
+Huygens had come to rest in a riverbed. A dry one. [NASA: Huygens surface Titan pebbles]
+The ground was minus 179 degrees, and the stones around it were ice, as hard as rock. [AI: small round ice pebbles on an orange riverbed under dim hazy light, photorealistic, no spacecraft]
+After landing, its instruments picked up about forty percent more methane than before landing. [TEXT: +40% methane] [NASA: Huygens surface Titan]
+The probe's own warmth may have played a part. [3D: titan drift]
+But it hinted that liquid methane lay just under the surface. [AI: damp dark sand with ice pebbles, faint mist rising, orange light, photorealistic]
+Its readings also showed signs of more complex carbon compounds, among them ethane and benzene. [NASA: Huygens surface spectrum]
+Cassini listened from above for about seventy minutes, then moved out of range. [3D: saturn flyby]
+Radio telescopes on Earth kept catching its faint signal for about two more hours. [NASA: radio telescope Green Bank]
+That whisper had crossed more than a billion kilometres to reach us. [PAUSE] [3D: earth pullback]
+
+# Seas of liquid gas | But the riverbed was dry. So where was the liquid?
+Cassini kept flying past Titan, and its radar could see through the haze. [3D: titan orbit]
+Near the north pole, it found lakes and seas. [NASA: Titan north pole lakes radar]
+Titan is the only world besides Earth known to have liquid standing on its surface. [NASA: Titan seas mosaic Cassini]
+Its largest sea, Kraken Mare, is nearly the size of all five Great Lakes combined. [TEXT: Kraken Mare] [NASA: Kraken Mare Cassini radar]
+Near its centre, it is at least three hundred metres deep. [3D: titan approach]
+A second sea, Ligeia Mare, reaches about 170 metres in places. [NASA: Ligeia Mare Cassini]
+That is deeper than the average depth of Lake Michigan. [3D: earth drift]
+Almost all of this liquid sits in one region near the north pole, about 900 by 1,800 kilometres. [NASA: Titan north polar seas Cassini]
+Only three percent of it lies anywhere else. [3D: titan orbit]
+The liquid is mostly methane, a little like liquefied natural gas here on Earth. [AI: a dark calm sea under a hazy orange sky, low cliffs of ice on the shore, photorealistic]
+In total, Titan's lakes and seas hold about nine thousand cubic kilometres of liquid hydrocarbons. [TEXT: 9,000 km³] [NASA: Titan lakes radar mosaic]
+That is about forty times all the proven oil reserves on Earth. [PAUSE] [3D: titan pullback]
+
+# The storm of 2010 | But seas alone do not prove that it rains today.
+Titan's seasons are slow, because a year at Saturn lasts almost thirty of ours. [3D: saturn orbit]
+In late September 2010, Cassini watched a storm shaped like an arrow form near Titan's equator. [NASA: Titan arrow storm Cassini]
+A month later, a wide band of clouds followed. [NASA: Titan cloud band equator Cassini]
+In the months after it, the ground beneath had turned dark. [NASA: Titan surface darkening rain Cassini]
+About half a million square kilometres had changed colour. [TEXT: 500,000 km²] [3D: titan flyby]
+That is roughly the size of Spain. [3D: earth orbit]
+It lay along the edge of a vast field of dunes called Belet. [NASA: Titan Belet dunes Cassini]
+The best explanation was rain. Methane rain had soaked the ground near the dunes. [AI: methane rain falling over dark sand dunes under heavy orange clouds, photorealistic]
+So Titan has a whole weather cycle. Clouds, rain, rivers and seas, like ours. [NASA: Titan clouds Cassini]
+Rain falls from the clouds and flows across the ground, just as it does here. [NASA: Titan river channels Cassini radar]
+Only the liquid is different. [3D: titan drift]
+And that brings us back to the problem. [NASA: Titan full disk Cassini]
+
+# The missing source | But weather does not make methane. It only moves it around.
+High in the haze, sunlight keeps breaking methane apart. [3D: titan rise]
+The pieces become ethane and heavier molecules, and they do not turn back into methane. [NASA: Titan haze layers Cassini]
+So the methane must be refilled, or it is running out. [PAUSE] [3D: titan orbit]
+Titan probably collected its methane when it formed, billions of years ago. [NASA: Saturn system Cassini]
+One idea is that liquid methane is trapped in ice beneath the surface. [3D: titan approach]
+It may escape through cold volcanoes that erupt ice instead of lava. [AI: an ice volcano venting vapour on a frozen orange plain, hazy sky, photorealistic]
+That would keep the sky topped up, a little at a time. [NASA: Titan surface Cassini VIMS]
+The other idea is less comforting. [NASA: Titan Cassini radar]
+Cassini watched the lakes for years, and their shapes barely changed. [NASA: Titan lakes Cassini radar change]
+New rain was rare. [3D: titan drift]
+To some scientists, that looks like a world slowly drying out. [NASA: Titan surface Cassini]
+In this view, the methane came out in one huge outburst, long ago. [3D: titan pullback]
+If so, Titan is spending its last supply. [NASA: Titan haze Cassini]
+It may be gone in tens of millions of years. [3D: titan orbit]
+We do not know yet which one is true. [PAUSE] [3D: titan approach]
+Both ideas fit what we have seen from orbit. Only measurements on the ground can tell them apart. [NASA: Titan surface Huygens]
+
+# A window to early Earth | Therefore Titan matters far beyond Saturn.
+Under its ice, Titan is also thought to hide an ocean of water. [3D: titan orbit]
+It may lie about fifty-five to eighty kilometres below the frozen ground. [TEXT: 55-80 km down] [NASA: Titan interior ocean]
+Its sky makes carbon-rich molecules that settle as dark sand and pile up into dunes. [NASA: Titan dunes Cassini radar]
+NASA describes this as chemistry that came before life, common on Titan and on the early Earth. [3D: earth drift]
+On Earth, that chapter closed long ago. [3D: earth pullback]
+We cannot travel back to watch our own planet before life began. [3D: earth orbit]
+But on Titan, a version of that early chemistry may still be running. Out in the open, under an orange sky. [PAUSE] [3D: titan approach]
+
+# The next landing | So we are going back.
+NASA's Dragonfly is set to launch in 2028 and arrive at Titan in 2034. [TEXT: Dragonfly, 2034] [NASA: Dragonfly rotorcraft Titan]
+It has eight rotors and flies like a large drone. [NASA: Dragonfly rotorcraft]
+It is built to use Titan's dense air to fly from place to place. [3D: titan flyby]
+It will visit dozens of places and study the chemistry of the ground. [NASA: Dragonfly Titan surface]
+Its findings will cross that same billion kilometres, just as the last signal from Huygens did. [3D: earth pullback]
+Maybe it will find where the methane comes from. [3D: titan drift]
+Or maybe it will find that the rain is ending. [NASA: Titan full disk Cassini]
+On a moon almost ten times farther from the Sun than we are, the rain still falls. [PAUSE] [3D: titan approach]
+Every drop is a question. Who keeps filling that sky? [3D: titan pullback]
+
+SOURCES:
+- ESA, Facts about Titan: diameter 5,150 km, surface 94 K (about -180 °C), pressure 1.5 times Earth's, nitrogen and methane atmosphere, 9.54 AU from the Sun, discovered 1655 by Christiaan Huygens. https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Facts_about_Titan
+- NASA Science, Titan facts: bigger than Mercury, only world besides Earth with standing liquid, methane storms, atmosphere 10 times higher than Earth's, pressure like swimming 15 m underwater, subsurface water ocean 55-80 km down. https://science.nasa.gov/saturn/moons/titan/facts/
+- ESA, Science highlights from Huygens 3: methane mystery: sunlight destroys methane, lifetime tens of millions of years, must be replenished, methane trapped in ice and cryovolcanism, methane saturation at about 7 km, 40% methane rise after landing. https://sci.esa.int/web/cassini-huygens/-/55224-science-highlights-from-huygens-3-methane-mystery
+- ESA, Celebrating the fifth anniversary of Huygens' Titan touchdown: landing 14 January 2005, descent about 2 h 28 min, most distant landing, dry riverbed, -179 °C, ice as hard as rock, about 70 minutes of surface data via Cassini, organic sand and dunes. https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Celebrating_the_fifth_anniversary_of_Huygens_Titan_touchdown
+- NASA, Cassini spacecraft reveals clues about Saturn moon: Kraken Mare and Ligeia Mare, Ligeia about 170 m deep, deeper than Lake Michigan's average, liquid mostly methane, about 9,000 km³ of liquid hydrocarbons, about 40 times Earth's proven oil reserves. https://www.nasa.gov/news-release/nasas-cassini-spacecraft-reveals-clues-about-saturn-moon/
+- Cornell University, Astronomers estimate Titan's largest sea is 1,000 feet deep (Poggiali et al., JGR Planets, 2020): Kraken Mare at least about 300 m deep near its centre, nearly the size of all five Great Lakes combined. https://as.cornell.edu/news/astronomers-estimate-titans-largest-sea-1000-feet-deep
+- NASA JPL, Cassini sees seasonal rains transform Titan's surface (2011): storm of 27 September 2010, about 500,000 km² darkened, best explained by methane rain, a Saturn year almost 30 Earth years. https://www.jpl.nasa.gov/news/cassini-sees-seasonal-rains-transform-titans-surface/
+- Index Mundi (CIA World Factbook data), Spain area: 505,370 km². https://www.indexmundi.com/spain/area.html
+- NASA JPL, Titan's methane: going, going, soon to be gone? (Sotin et al., 2013): methane breaks into ethane and heavier molecules; it may come from one outburst long ago and could run out in tens of millions of years. https://www.jpl.nasa.gov/news/titans-methane-going-going-soon-to-be-gone/
+- NASA Space Place, How did the Solar System form?: about 4.6 billion years ago. https://www.spaceplace.nasa.gov/solar-system-formation/en
+- NASA Science, Dragonfly rotorcraft mission confirmed: eight rotors, flies like a large drone, dozens of locations, prebiotic chemistry common on Titan and early Earth. https://science.nasa.gov/missions/dragonfly/nasas-dragonfly-rotorcraft-mission-to-saturns-moon-titan-confirmed/
+- Johns Hopkins APL, Engineers lift Dragonfly (23 January 2026): launch in 2028, arrival in 2034. https://www.jhuapl.edu/news/news-releases/260123-engineers-lift-dragonfly
