@@ -319,8 +319,11 @@ def fake_gaiasky_classes(tmp_path_factory):
     if not (jars and shutil.which("javac") and shutil.which("java")):
         pytest.skip("needs Java (javac) and the py4j jar")
     d = tmp_path_factory.mktemp("fakegs")
-    subprocess.run(["javac", "-cp", str(jars[-1]), "-d", str(d), str(ROOT / "tests" / "fake_gaiasky" / "FakeGaiaSky.java")],
-                   check=True)
+    # macOS has a /usr/bin/javac stub that only offers to install Java: skip unless it really compiles
+    r = subprocess.run(["javac", "-cp", str(jars[-1]), "-d", str(d), str(ROOT / "tests" / "fake_gaiasky" / "FakeGaiaSky.java")],
+                       capture_output=True, text=True)
+    if r.returncode or not (d / "FakeGaiaSky.class").exists():
+        pytest.skip("needs a Java JDK (javac) to build the fake Gaia Sky")
     return f"{d}{os.pathsep}{jars[-1]}"
 
 
