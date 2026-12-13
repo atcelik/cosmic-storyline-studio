@@ -43,6 +43,46 @@ def test_plan_without_ai_uses_no_ai():
     assert not any(x["visual"].get("gen", {}).get("kind", "").startswith("ai") for x in ep["shots"])
 
 
+PAUSE_TEXT = """TITLE: Light from the past
+QUESTION: How old is the light we see?
+
+# Eight minutes
+Light from the Sun takes about eight minutes to reach us. [TEXT: 8 minutes] [PAUSE] So every time you look at it, you are looking into the past. [NASA: Sun SDO]
+The nearest star after the Sun is about four light years away. [PAUSE: 2] [TEXT: 4.2 light years]
+
+SOURCES:
+- NASA: How far away is the Sun? https://example.org/sun
+- ESA: Proxima Centauri https://example.org/proxima
+"""
+
+
+def test_pause_and_text_tags():
+    ep = planner.plan(PAUSE_TEXT, "t", {"image": {"backend": "none"}})
+    s = ep["shots"]
+    assert s[0]["voiceover"] == "Light from the Sun takes about eight minutes to reach us."   # a pause ends the shot
+    assert s[0]["pause_after"] == 1.2 and s[0]["on_screen_text"] == "8 minutes"
+    assert s[1]["voiceover"].startswith("So every time") and "pause_after" not in s[1] and "on_screen_text" not in s[1]
+    assert s[0]["visual"]["search_query"] == "Sun SDO"                       # the visual tag still works
+    assert s[-1]["pause_after"] == 2.0 and s[-1]["on_screen_text"] == "4.2 light years"
+    assert not any("[" in x["voiceover"] for x in s)                         # no tag is read aloud
+    assert ep["sources"] == ["NASA: How far away is the Sun? https://example.org/sun",
+                             "ESA: Proxima Centauri https://example.org/proxima"]
+
+
+def test_pause_lengthens_the_shot():
+    from common import build_timeline, load_config
+    ep = planner.plan(PAUSE_TEXT, "t", {"image": {"backend": "none"}})
+    cfg = load_config()
+    with_p = build_timeline(ep, cfg)["shots"][0]["dur"]
+    ep["shots"][0].pop("pause_after")
+    assert abs(with_p - build_timeline(ep, cfg)["shots"][0]["dur"] - 1.2) < 1e-6
+
+
+def test_pause_value_is_clamped():
+    _, p, _ = planner.marks("A fact. [PAUSE: 9] Next. [PAUSE: 0,1]")
+    assert p == {2: 3.0, 3: 0.3}
+
+
 def test_validator_accepts_planned_episode(tmp_path):
     ep = planner.plan(SCRIPT, "t", {"image": {"backend": "mflux"}})
     p = tmp_path / "episode.json"; p.write_text(json.dumps(ep))
