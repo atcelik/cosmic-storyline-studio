@@ -36,7 +36,7 @@ fi
 uv pip install --python .venv/bin/python -r local/requirements-mac.txt
 
 echo "   Turkish voice for Piper (LANG: tr scripts)"
-.venv/bin/python -m piper_tts.download_voices tr_TR-fahrettin-medium --download-dir voices \
+.venv/bin/python -c "import sys; sys.path.insert(0, 'scripts'); import tts; tts.fetch_voice('tr_TR-fahrettin-medium')" \
   || echo "Turkish voice not downloaded now; it downloads on the first Turkish run."
 
 echo "== 4/6 mflux (FLUX.2 klein text-to-image on the Mac GPU)"

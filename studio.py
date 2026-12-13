@@ -213,7 +213,7 @@ def make(a):
     stage = lambda name: only in (None, name)
     if stage("voice"):
         run([PY, "scripts/validate.py", ep_json], "senaryo kontrolü (yapı)")
-        run([PY, "scripts/tts.py", ep_json] + (["--engine", a.voice] if a.voice else []), "seslendirme (Kokoro) ve zaman çizelgesi")
+        run([PY, "scripts/tts.py", ep_json] + (["--engine", a.voice] if a.voice else []), "seslendirme ve zaman çizelgesi")
     if stage("visuals"):
         visuals(ep_dir, st, cfg, a)
         run([PY, "scripts/validate.py", ep_json, "--assets"], "dosya kontrolü", fatal=not a.draft)

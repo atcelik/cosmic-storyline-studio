@@ -48,6 +48,49 @@ class Kokoro:
 
 
 VOICES = ROOT / "voices"
+SAME_LANGUAGE = {"tr_TR": ["tr_TR-fahrettin-medium", "tr_TR-fettah-medium", "tr_TR-dfki-medium"]}
+VOICE_URLS = ["https://huggingface.co/rhasspy/piper-voices/resolve/{rev}/{fam}/{code}/{name}/{q}/{code}-{name}-{q}{ext}"]
+REVISIONS = ["main", "v1.0.0"]
+
+
+def fetch_voice(voice):
+    """voices/<voice>.onnx (+ .onnx.json), downloaded once from the rhasspy/piper-voices repository.
+    Mac run 2026-12-13: piper-tts's own downloader got HTTP 404; this one tries the main branch and the v1.0.0
+    release, sends a normal User-Agent, and names every address it tried when it fails."""
+    import urllib.request, urllib.error
+    model = VOICES / f"{voice}.onnx"
+    if model.exists() and model.with_suffix(".onnx.json").exists():
+        return model
+    code, name, q = voice.split("-", 2)
+    fam = code.split("_")[0]
+    VOICES.mkdir(exist_ok=True)
+    tried = []
+    for rev in REVISIONS:
+        ok = True
+        for ext in (".onnx.json", ".onnx"):
+            dest = VOICES / f"{voice}{ext}"
+            if dest.exists() and dest.stat().st_size > 0:
+                continue
+            url = VOICE_URLS[0].format(rev=rev, fam=fam, code=code, name=name, q=q, ext=ext)
+            print(f"  Piper sesi indiriliyor: {voice}{ext} ({rev})")
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (cosmic-local-studio)"})
+                with urllib.request.urlopen(req, timeout=120) as r, open(str(dest) + ".part", "wb") as f:
+                    while True:
+                        b = r.read(1 << 20)
+                        if not b:
+                            break
+                        f.write(b)
+                Path(str(dest) + ".part").replace(dest)
+            except (urllib.error.URLError, OSError) as e:
+                Path(str(dest) + ".part").unlink(missing_ok=True)
+                tried.append(f"{url} -> {getattr(e, 'code', '') or e}")
+                ok = False
+                break
+        if ok:
+            return model
+    raise IOError("; ".join(tried))
+
 
 
 class Piper:
@@ -63,15 +106,19 @@ class Piper:
         name = cfg["tts"].get("voice") or "tr_TR-fahrettin-medium"
         if "_" not in name:                           # a Kokoro voice name left in the settings
             name = "tr_TR-fahrettin-medium"
-        model = VOICES / f"{name}.onnx"
-        if not model.exists():
-            print(f"  Piper sesi indiriliyor: {name} (bir kez, ~60 MB)")
-            VOICES.mkdir(exist_ok=True)
+        model = None
+        tried = []
+        for cand in [name] + [v for v in SAME_LANGUAGE.get(name[:5], []) if v != name]:
             try:
-                from piper_tts.download_voices import download_voice
-            except ImportError:
-                from piper.download_voices import download_voice
-            download_voice(name, VOICES)
+                model = fetch_voice(cand)
+                if cand != name:
+                    print(f"  UYARI: {name} indirilemedi; onun yerine {cand} sesi kullanılıyor")
+                break
+            except IOError as e:
+                tried.append(str(e))
+        if model is None:
+            raise SystemExit("Piper sesi indirilemedi:\n  " + "\n  ".join(tried) +
+                             f"\nDosyaları elle indirip {VOICES}/ klasörüne koyabilirsiniz (.onnx ve .onnx.json).")
         self.voice = PiperVoice.load(str(model))
         speed = float(cfg["tts"].get("speed", 1.0)) or 1.0
         self.syn = SynthesisConfig(length_scale=1.0 / speed)

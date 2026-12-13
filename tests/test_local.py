@@ -502,6 +502,7 @@ def test_piper_voice_is_resampled_to_the_pipeline_rate(tmp_path, monkeypatch):
     import tts
     monkeypatch.setattr(tts, "VOICES", tmp_path)
     (tmp_path / "tr_TR-fahrettin-medium.onnx").write_bytes(b"x")
+    (tmp_path / "tr_TR-fahrettin-medium.onnx.json").write_text("{}")
     x = tts.Piper({"tts": {"voice": "tr_TR-fahrettin-medium", "speed": 1.0}})("Merhaba, ışık ve gölge.")
     assert Voice.loaded.endswith("tr_TR-fahrettin-medium.onnx")
     assert abs(len(x) / tts.SR - 1.5) < 0.01
@@ -517,3 +518,28 @@ def test_turkish_letters_render_in_captions():
         assert f.getmask(ch).getbbox() not in (None, tofu), ch
     ov = R.caption_overlay("Işığın gölgesi: Güneş, Jüpiter", 540, 960, cfg["font_path"])
     assert ov is not None
+
+
+def test_piper_voice_download_falls_back_to_release(tmp_path, monkeypatch):
+    # Mac run 2026-12-13: piper-tts's own downloader got HTTP 404
+    import tts
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if "/main/" in self.path:
+                self.send_response(404); self.end_headers(); return
+            self.send_response(200); self.end_headers(); self.wfile.write(b"{}" if self.path.endswith(".json") else b"onnx")
+        def log_message(self, *a):
+            pass
+    srv = HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.setattr(tts, "VOICES", tmp_path)
+        monkeypatch.setattr(tts, "VOICE_URLS", [f"http://127.0.0.1:{srv.server_port}/{{rev}}/{{fam}}/{{code}}/{{name}}/{{q}}/{{code}}-{{name}}-{{q}}{{ext}}"])
+        m = tts.fetch_voice("tr_TR-fahrettin-medium")
+        assert m.read_bytes() == b"onnx" and (tmp_path / "tr_TR-fahrettin-medium.onnx.json").exists()
+        monkeypatch.setattr(tts, "REVISIONS", ["main"])
+        with pytest.raises(IOError, match="404"):
+            tts.fetch_voice("tr_TR-dfki-medium")
+    finally:
+        srv.shutdown()
