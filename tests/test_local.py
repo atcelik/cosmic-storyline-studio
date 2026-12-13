@@ -382,6 +382,7 @@ def test_gaiasky_missing_body_only_skips_that_clip(fake_gaiasky_classes, tmp_pat
 def test_gaiasky_not_installed_is_an_error_not_a_hang(tmp_path, monkeypatch):
     pytest.importorskip("py4j")
     monkeypatch.setattr(gaiasky_shot, "MAC_APPS", [])
+    monkeypatch.setattr(gaiasky_shot, "SEARCH_DIRS", [str(tmp_path / "none")])
     monkeypatch.setenv("PATH", "/nonexistent")
     with pytest.raises(gaiasky_shot.GaiaSkyError):
         gaiasky_shot.Session({"port": _free_port()}, log=lambda *a: None)
@@ -416,3 +417,21 @@ def test_gaiasky_first_then_blender_and_tag():
     assert studio.live_3d_sources(st, "blender") == []
     ep = planner.plan("TITLE: t\nQUESTION: q\n# A\nSaturn rules the outer solar system. [GAIASKY: saturn orbit]\n", "x", {})
     assert ep["shots"][0]["visual"]["gen"]["renderer"] == "gaiasky"
+
+
+def test_gaiasky_found_by_other_names_or_running(tmp_path, monkeypatch, fake_gaiasky_classes):
+    # Mac run 2026-12-13: Gaia Sky was running (opened from the dmg), but not at /Applications/Gaia Sky.app
+    monkeypatch.setattr(gaiasky_shot, "MAC_APPS", [])
+    vol = tmp_path / "Volumes" / "gaiasky_4.0.1"; (vol / "Gaia Sky 4.0.1.app").mkdir(parents=True)
+    monkeypatch.setattr(gaiasky_shot, "SEARCH_DIRS", [str(tmp_path / "Applications"), str(tmp_path / "Volumes" / "*")])
+    path = os.environ["PATH"]
+    monkeypatch.setenv("PATH", "/nonexistent")
+    cfg = {"port": _free_port()}
+    assert gaiasky_shot.find_app(cfg) == str(vol / "Gaia Sky 4.0.1.app")
+    monkeypatch.setenv("PATH", path)
+    p, port, _ = _start_fake(fake_gaiasky_classes, tmp_path)
+    try:
+        monkeypatch.setattr(gaiasky_shot, "SEARCH_DIRS", [])
+        assert gaiasky_shot.find_app({"port": port}) == f"running (port {port})"
+    finally:
+        p.kill()

@@ -43,18 +43,50 @@ def supported(body):
     return body in NAMES
 
 
+SEARCH_DIRS = ["/Applications", str(Path.home() / "Applications"), "/Volumes/*"]   # /Volumes: run from the open dmg
+
+
+def _find_bundle():
+    """Any .app whose name contains 'gaia' (any case) in the usual places, then Spotlight."""
+    import glob
+    for d in SEARCH_DIRS:
+        for base in sorted(glob.glob(d)):
+            try:
+                names = sorted(os.listdir(base))
+            except OSError:
+                continue
+            for n in names:
+                if n.lower().endswith(".app") and "gaia" in n.lower():
+                    return str(Path(base) / n)
+    if shutil.which("mdfind"):
+        try:
+            r = subprocess.run(["mdfind", "kMDItemContentType == 'com.apple.application-bundle' && kMDItemFSName == '*aia*'c"],
+                               capture_output=True, text=True, timeout=10)
+            for line in r.stdout.splitlines():
+                if "gaia" in Path(line).name.lower() and line.endswith(".app"):
+                    return line
+        except Exception:
+            pass
+    return None
+
+
 def find_app(cfg=None):
+    """Where Gaia Sky is, or 'running' when it already answers on its scripting port. None = not found."""
     cfg = cfg or {}
     if cfg.get("launch"):
         return "custom"
-    for a in ([cfg["app"]] if cfg.get("app") else []) + MAC_APPS:
-        if a and Path(a).expanduser().exists():
-            return str(Path(a).expanduser())
+    if cfg.get("app") and Path(cfg["app"]).expanduser().exists():
+        return str(Path(cfg["app"]).expanduser())
+    if _port_open(int(cfg.get("port", PORT))):
+        return f"running (port {int(cfg.get('port', PORT))})"
+    for a in MAC_APPS:
+        if Path(a).exists():
+            return a
     for c in ("gaiasky", "/opt/homebrew/bin/gaiasky", "/usr/local/bin/gaiasky"):
         p = shutil.which(c) or (c if Path(c).exists() else None)
         if p:
             return p
-    return None
+    return _find_bundle()
 
 
 def _port_open(port):
@@ -84,9 +116,12 @@ class Session:
         if not _port_open(port):
             app = find_app(cfg)
             if not app:
-                raise GaiaSkyError("Gaia Sky is not installed")
+                raise GaiaSkyError("Gaia Sky is not installed (or not found: set gaiasky.app in studio.json)")
+            if app.startswith("running"):
+                app = None                                   # it was answering a moment ago: just wait for it
             log("  gaiasky: Gaia Sky başlatılıyor (ilk açılış bir-iki dakika sürebilir)")
-            subprocess.Popen(launch_command(app, cfg), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if app:
+                subprocess.Popen(launch_command(app, cfg), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             t0 = time.time()
             while not _port_open(port):
                 if time.time() - t0 > float(cfg.get("start_timeout", 240)):
