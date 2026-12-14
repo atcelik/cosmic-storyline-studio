@@ -78,3 +78,21 @@
   `[TEXT: …]` (`on_screen_text`, ≤ 6 words). The old 140–160 wpm / 1,600–1,800 word figures in RETENTION_STANDARD and
   CHATGPT_HANDOFF stay superseded by the 2026-11-22 slow-pace decision.
 - Sample: `examples/titan_senaryo.txt` (Titan's methane rain), written with the skill; checker PASS, plans to 109 shots, ~10.7 min.
+
+## 2026-12-14 — script style: Barış Özcan only (owner request)
+- Owner gave a full spec ("Barış Özcan storytelling & production architecture") and asked that the skill follow only
+  that style. It replaces the Xverse + Bebar Bilim voice of 2026-12-13.
+- Now in `skills/belgesel-senaryo/SKILL.md`: art + design + science triangle; curious-guide narrator; five phases
+  (hook with a verified quote / morning moment / body gesture, real trigger, analogy for every big number plus one
+  cultural jump, two sources and the counter-view with self-questions, circular ending with one small action);
+  750–1,500 words (8–14 min); long sentence + 2–4 word punch; pauses after big questions and numbers; one picture
+  4–6 s, max 7 s; one number or 3–4 word label on screen. Output: senaryo.txt (the VO) + plan.md (core metaphor,
+  time-coded scene plan, four-layer audio plan). `check_script.py --timeline` prints the time codes.
+- Kept owner rules: English narration (Turkish on request with `LANG: tr`), AI images ≤ 35 %, no subscribe call
+  unless asked, no markers next to claims (sources only in SOURCES).
+- Adapted because the pipeline cannot film them: no presenter or studio (3D, NASA, AI close-ups of hands with props,
+  our own drawings and document stills instead; teal & orange only as an AI prompt look); no film clips (copyright),
+  public-domain paintings with credit are fine; the AI never invents a personal experience for phase 2.
+- Not in the pipeline yet, planned in plan.md only: music that changes per phase, music cut to silence at a pause,
+  SFX placed from the script, stamp animations, per-line camera choice.
+- The Titan and Big Dipper samples predate this style; the checker passes them with warnings.

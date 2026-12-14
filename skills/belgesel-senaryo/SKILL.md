@@ -1,130 +1,150 @@
 ---
 name: belgesel-senaryo
-description: Use when writing, revising or checking an English narration script for a Cosmic Storyline space documentary (about 11 minutes), when given a space topic or mystery and asked for a video script, or when a senaryo.txt for studio.py / local/planner.py needs to be written.
+description: Use when writing, revising or checking an English narration script for a Cosmic Storyline space documentary (about 8-14 minutes, or a 1-2 minute sample), when given a space topic or mystery and asked for a video script, or when a senaryo.txt for studio.py / local/planner.py needs to be written.
 ---
 
-# Cosmic Storyline documentary script
+# Cosmic Storyline documentary script (Barış Özcan style)
 
-Writes `senaryo.txt`: an English narration script for an ~11 minute space-mystery documentary, in the tagged
-plain-text format that `python studio.py all epNN --script senaryo.txt` turns into a video (Kokoro voice
-`am_michael`, NASA images, Gaia Sky / Celestia / Blender 3D, at most 35 % AI images).
+Writes an episode in the storytelling style of Barış Özcan: science told through art, design and human
+questions, by a curious guide who shares what he found the way you would tell a friend. This is the channel's
+only style.
 
-**Core idea:** one big question, one journey to its answer, every big number made human-sized, calm pace with
-real silences, and only claims a primary source supports.
+The owner (Ahmet) writes in Turkish. Talk to him in Turkish. The narration is **English** (the channel is
+English), unless he asks for a Turkish episode (then add `LANG: tr` at the top).
 
-The owner (Ahmet) writes in Turkish. Talk to him in Turkish; the script itself is always English.
+Owner rules that always hold: AI images at most 35 %; no subscribe or like call unless he asks for it in that
+video; nothing next to claims in the narration, sources only in the `SOURCES:` list at the end.
+
+## Core engine
+
+- **Triangle rule:** every topic sits where art + design + science/technology meet. A scientific fact is always
+  tied to an artwork, a philosophical question or human psychology. Never bare technical information.
+- **Narrator:** not a lecturer. A curious researcher who read, looked and tried things, and tells a friend
+  about it with real excitement. The excitement comes from curiosity, never from hype words.
+- **Goal:** the viewer feels "what does this have to do with my life and the human story?", not only "what is it".
 
 ## Workflow
 
-1. **Plan, then wait.** Show the owner, in Turkish, in a few lines: the big question, the spine (scale journey /
-   timeline / evidence investigation), 6–8 chapter titles with their But/Therefore links, the three hook moments,
-   the Earth connection, and the opening image that returns at the end. Wait for his OK. Skip the wait only when
-   he said to write it straight away.
-2. **Research.** Find and open the sources yourself (web search + fetch). Order: mission or agency page
-   (NASA, JPL, ESA, ESO, JAXA) and press releases → peer-reviewed paper → news only to find the first two, never
-   alone. Read the page itself, not a search snippet. Note every number with the page it came from. A fact you
-   cannot find on a reliable free page does not go into the script.
-3. **Write** `senaryo.txt` in the format below.
-4. **Check.** Run `python3 skills/belgesel-senaryo/check_script.py senaryo.txt` (add `--short` for a 1–2 minute
-   sample) from the repo root. Fix every
-   FAIL; fix WARNs unless there is a reason (say it). Re-run until it passes.
-5. **If you render a draft video,** look at a frame every 2 seconds from start to end before you show it, and fix
-   repeated or static pictures, jumps and overlapping text first.
-6. **Deliver** the file and a short Turkish note: word count, estimated minutes, visual shares, and any fact you
-   kept with a softer wording because the source was not exact.
+1. **Plan, then wait.** Show the owner, in Turkish: the topic, the core metaphor (which artwork or everyday
+   object is tied to which scientific fact), the hook type, the trigger for phase 2, the cross-discipline bridge,
+   the counter-view, the closing image and the concrete action. Wait for his OK unless he said to write straight away.
+2. **Research.** Find and open the sources yourself. Order: mission or agency page (NASA, JPL, ESA, ESO, JAXA)
+   → peer-reviewed paper → news only to find the first two. Phase 4 needs **two independent sources** for its
+   main claim. Read the page itself. A quote (Sagan, Borges, Plato, Emerson, Tolkien…) is used only when you
+   found its exact wording on a reliable page; it goes in SOURCES. No source, no fact.
+3. **Write** `senaryo.txt` (format below) and `plan.md` (output sections 1, 3 and 4).
+4. **Check.** `python3 skills/belgesel-senaryo/check_script.py senaryo.txt --timeline` from the repo root
+   (add `--short` for a 1-2 minute sample). Fix every FAIL and fix WARNs unless you can say why. The
+   `--timeline` table gives the estimated time codes for `plan.md`.
+5. **If you render a draft video,** look at a frame every 2 seconds from start to end before you show it.
+6. **Deliver** both files and a short Turkish note: words, estimated minutes, visual shares, and any fact kept
+   with softer wording because the source was not exact.
 
-## Output format (what senaryo.txt is, in order)
+## The five phases (750-1,500 words, about 8-14 minutes)
+
+Each phase is one or more chapters (`# Title | link line`), 5-8 chapters in all.
+
+| Phase | Time | What it does |
+|---|---|---|
+| 1. Hook | first 30-45 s | One of three openings: a **quote door** (one striking sentence from a writer or thinker, verified); a **micro-moment** (something the viewer did this morning, like switching off an alarm or not looking up at the sky, tied to a universal question); a **body opening** (spread your arms to show one metre, take a deep breath and fill your lungs, as an image of the universe expanding). Never "Hi everyone, today we will look at…", no greeting, no "in this video". |
+| 2. Trigger | 45 s - 2 min | Why this story, now: a newly published paper or press release, an anniversary, a real event in the sky, or an experience **the owner** gave you. Never invent a personal experience ("I visited an observatory") the owner did not tell you about. |
+| 3. Make the abstract concrete | 2-7 min | **No big number is left bare.** Each one is brought down to a touchable, everyday object (10^-32 s ↔ a grain of rice vs the blink of an eye; the expanding universe ↔ a football rolling on grass). The comparison's own numbers are sourced too. Somewhere in this phase make one **unexpected cultural jump** (The Little Prince's businessman counting stars, the One Ring in The Lord of the Rings, a painting). |
+| 4. Two sources and the other side | 7-10 min | The main claim backed by two independent sources; the scientific objections, the history, or a thought experiment ("What if it were the other way round?"). Honest "we don't know yet". Include the narrator's own small questions between sentences: "But what does this have to do with us?", "Wait, did I miss a zero?", "Doesn't that feel strange to you?" |
+| 5. Circular ending + action | last 60-90 s | Return to the opening quote, object or question and close the loop. The final words are about human will, curiosity and responsibility, however big the science. End with one small, concrete thing the viewer can do tonight or this week ("Tonight, step outside and find the Big Dipper"). This is not a subscribe call. |
+
+**Short sample or Short (1-2 minutes):** 100-300 words (about 110 for one minute), 1-3 chapters, the same five
+phases compressed (hook, one trigger line, one analogy, one honest doubt, loop + action). Check with `--short`.
+
+## Voice and rhythm
+
+- Spoken language, active and warm: "we looked", "let's see", "think about it". No academic passive ("it has been
+  observed").
+- **Rhythm:** a long, descriptive, literary sentence followed at once by a 2-4 word punch.
+  "For billions of years, starlight guided us, set our calendars and showed us the way home. Until now."
+  Keep sentences under about 25 words; about one punch per 100 words.
+- **Emphasis by slowing down:** before a key fact, a short flat sentence; after it, `[PAUSE]` or `[PAUSE: 1.5]`.
+  Use a pause after every big question and every striking number (6-10 per episode).
+- Certainty follows the source: measured → "is"; strong evidence → "almost certainly"; possible → "may";
+  idea → "one idea is". No hype words (incredible, mind-blowing, shocking, insane, terrifying, unbelievable).
+
+## Output format
+
+### senaryo.txt (what studio.py reads; this is output section 2, the five-phase VO)
 
 ```
-TITLE: The Moon Where It Rains
-QUESTION: Titan's methane should have vanished long ago. So why is it still raining?
+TITLE: Seven Stars Are Breaking Up
+QUESTION: The Big Dipper looks fixed. Is it?
 
-# A world under orange haze
-Line of narration, one to three short sentences. [3D: titan approach]
-Next line. [NASA: Titan haze Cassini]
+# Look up
+"..." a verified quote. [PAUSE] [3D: earth pullback]
+...
 
-# The landing | But no camera could see through the haze.
+# Why now | But a new star catalogue changed how I see it.
 ...
 
 SOURCES:
-- NASA Science, Titan facts: size, temperature, air pressure. https://science.nasa.gov/...
-- ESA, Huygens landing: date, descent time. https://www.esa.int/...
+- Author, book or page: the quote. https://...
+- ESA, Gaia DR3: which facts. https://...
 ```
 
-- `TITLE:` the video title. `QUESTION:` the one big question, as the viewer would ask it.
-- `# Chapter title | Link sentence` starts a chapter. Title ≤ 5 words (it appears on screen). From chapter 2 on,
-  the link starts with **But**, **So** or **Therefore**, never "And then".
-- Each narration line ends with **exactly one visual tag** (table below). Untagged lines are not allowed.
-- Optional, inside a line, right after the sentence they belong to:
-  - `[TEXT: 5,150 km wide]` on-screen text, one number or one name, ≤ 6 words. Use it for the big numbers,
-    about one per chapter.
-  - `[PAUSE]` (1.2 s extra silence) or `[PAUSE: 1.5]` (0.3–3 s). After a big reveal or a big scale. 6–10 per video.
-- Claims carry **nothing** next to them: no source tags, footnotes or brackets. Sources live only in the
-  `SOURCES:` list at the end (it goes to the video description). Each source line: publisher, page title, which
-  facts it supports, URL.
-- No subscribe/like call unless the owner asked for one in this video.
+- `TITLE:`, `QUESTION:`, then chapters `# Title | link`. Title ≤ 5 words (it appears on screen). Every chapter
+  after the first has a link line: the natural bridge or question that leads into it.
+- Every narration line ends with **exactly one visual tag**. Optional inside a line, right after its sentence:
+  `[TEXT: 93 billion ly]` (one number or a 3-4 word label) and `[PAUSE]` / `[PAUSE: 1.5]` (0.3-3 s).
+  Write the spec's `[ES 1.5sn]` as `[PAUSE: 1.5]`; that is what the pipeline reads.
+- Nothing next to claims. Sources only in `SOURCES:` (publisher, page title, which facts, URL).
 
-### Visual tags
+### plan.md (output sections 1, 3 and 4)
+
+1. **Title and core metaphor:** which artwork or everyday object is tied to which scientific fact, in two lines.
+3. **Time-coded scene plan:** one row per line from `--timeline`: time, visual tag, visual layer (main scene, prop,
+   document collage, art/simulation), camera intent (push-in, zoom, profile).
+4. **Four-layer audio timeline:** VO; music mood per phase (curiosity: minimal piano or soft electronic pulse;
+   tension: slowly rising cello/viola; awe: cinematic piano + strings); SFX per visual (paper rustle, stamp, space
+   hum, pen); every silence point. Mark what the pipeline does not do yet (see below).
+
+## Visual direction, adapted to the pipeline
+
+The pipeline has no presenter, camera crew or studio. Translate the spec's visual layers like this:
+
+| Spec layer | What to write |
+|---|---|
+| Studio, teal & orange | Our 3D (`[3D:]`) and NASA images carry the main scenes. When an `[AI:]` image is needed, put the look in the prompt: "warm amber light in the background, cool blue rim light on the subject, shallow depth of field". |
+| Hand holding a prop | An `[AI:]` close-up of a hand holding, folding or pointing at the everyday object of the analogy (no face), or our own drawn prop as `[FILE: assets/x.mp4, OUR_CGI]`. |
+| Document collage | Our own still made from a public-domain page or our own text on a dark textured desk, as `[FILE: assets/x.png, OUR_CGI]`. Stamp animations are not in the pipeline yet: plan them in plan.md. |
+| Art, cinema, simulation | Public-domain paintings (Van Gogh, Rembrandt…) as `[FILE: assets/x.jpg, REAL_PHOTO]` with the museum and "public domain" in SOURCES. **No film clips** (Interstellar, 2001 and others are copyrighted). Simulations: `[3D:]`. |
 
 | Tag | Use |
 |---|---|
-| `[3D: body move]` | Our 3D flight (Gaia Sky first, then Blender; `[GAIASKY:]` / `[CELESTIA:]` force one). body: sun mercury venus earth moon mars jupiter saturn uranus neptune europa enceladus titan io pluto exoplanet. move: approach orbit flyby rise pullback drift. Nothing else works. |
-| `[NASA: words]` | Real photo searched on images.nasa.gov. 2–5 concrete words: target + mission/instrument (`Titan lakes Cassini radar`, not `beautiful moon`). |
-| `[NASA-VIDEO: words]` | Real footage, same rule. |
-| `[AI: prompt]` | AI illustration (labelled in the description). Only where no real image or 3D can show it: a surface view nobody photographed, a process. One photorealistic scene, no text in the image. |
-| `[FILE: assets/x.jpg, CLASS]` | The owner's own file. Only when he gave one. |
+| `[3D: body move]` | Our 3D flight (Gaia Sky first, then Blender; `[GAIASKY:]` / `[CELESTIA:]` force one). body: sun mercury venus earth moon mars jupiter saturn uranus neptune europa enceladus titan io pluto exoplanet. move: approach orbit flyby rise pullback drift. Scale journeys: approach / pullback. |
+| `[NASA: words]` / `[NASA-VIDEO: words]` | Real photo or footage from images.nasa.gov. 2-5 concrete words: target + mission/instrument. |
+| `[AI: prompt]` | AI illustration (disclosed). Props, hands, places nobody photographed. One scene, no text in the image. |
+| `[FILE: assets/x, CLASS]` | Our own drawing, collage or a public-domain artwork. |
 
-**Every line shows something new.** The same view never stays on screen for more than about 10 seconds; give the
-next line a closer look, another angle, a real photo or a diagram. Never reuse one tag (same words) on more than two
-lines. Every chapter has at least one real photo or real footage; our own drawings and AI images are not "real".
+- **Shot length:** one picture stays 4-6 s, never more than 7 s. Write about one sentence per line (≤ 15 words for
+  most lines) so the pipeline cuts often, and give every line a new picture.
+- Never the same tag (same words) on more than two lines. Every chapter has at least one real photo or footage.
+- Shares: AI ≤ 35 %; real NASA images about half where the topic allows.
+- On screen: at most one number or one 3-4 word label per scene (`[TEXT:]`), in the pipeline's clean sans-serif font.
+- Camera intent (slow push-in on emotional lines, zoom for scale, profile for data) goes in plan.md; the pipeline
+  picks camera moves itself, except 3D moves, which you choose in the tag.
 
-Shares over the whole script: about half `[3D:]`, about half `[NASA:]`/`[NASA-VIDEO:]`, `[AI:]` ≤ 35 % (aim
-≤ 20 %). Put the real photo right after the 3D view of the same thing ("This is the real one.").
+## What the pipeline does not do yet (plan it, do not promise it)
 
-## Structure (11 minutes ≈ 1,200–1,400 words)
-
-| Part | Where | What |
-|---|---|---|
-| Opening | 0–30 s | Strongest image first. First sentence is the big question or what is at stake. By 30 s the viewer knows what will be answered. No greeting, no "in this video". |
-| Chapters | 6–8, ~150–220 words each | One step of the journey each. Each ends on a question the next chapter starts answering within 20 s. |
-| Hooks | ~25 %, 50 %, 75 % | A reveal, a scale comparison or a surprising sourced number. |
-| Earth connection | after the main evidence | Why this matters for life on Earth, for us. |
-| Answer | by ~90 % | What we know, what we don't, one new question. Close in ≤ 10 s. The opening image or question returns; the last sentence is a meaning, not a number. |
-
-**Short sample or YouTube Short (1–2 minutes):** 100–300 words (about 110 for one minute), 1–3 chapters,
-2–4 pauses, at least one `[TEXT:]`; everything else stays the same (one question, a comparison for each big
-number, the opening image returns at the end, sources at the end). Check it with `--short`.
-
-Spines: **scale journey** (near → far, Xverse style), **timeline** (then → now → next), **evidence investigation**
-(clue → test → result). Pick one and say which in the plan.
-
-## Voice
-
-Base: calm, flowing, "we" for humanity (Xverse). Explanations: concrete, every big idea tied to an everyday
-equivalent or a real moment (Bebar Bilim).
-
-- One idea per sentence, ≤ 18 words, written for the ear. Numbers as they are said ("about 94 degrees above
-  absolute zero").
-- Every big number gets a human-scale comparison in the next sentence, and that comparison's numbers are sourced too.
-- A short, flat sentence before a key fact. Silence (`[PAUSE]`) after it.
-- Do not describe what is on screen; add what the picture cannot say.
-- At most one descriptive phrase per sentence. No hype words: incredible, mind-blowing, shocking, insane,
-  terrifying, mysterious, unbelievable, you won't believe, scientists are baffled.
-- Say "we don't know yet" plainly. Speculation is named as speculation and kept to the end. Certainty words
-  follow the source: measured → "is"; strong evidence → "almost certainly"; possible → "may"; idea → "one idea is".
-- The voice is synthetic: feeling comes from sentence length and pauses, not adjectives.
-
-Good: `Light from the Sun takes about eight minutes to reach us. [PAUSE] So every time we look at it, we see the past.`
-Bad: `Incredibly, the mind-blowing light from our star takes a shocking 8.3 minutes to travel 149.6 million km!`
+- Music changes per phase: one music bed plays under the whole video (ducked under the voice).
+- Cutting the music to silence at a pause: `[PAUSE]` adds silence to the voice only; the bed keeps playing.
+- SFX: episode.json takes per-shot sound files, but the script cannot place them; plan them in plan.md.
+- Stamp and paper-cut animations, per-line camera choice.
 
 ## Common mistakes
 
 | Mistake | Fix |
 |---|---|
-| A fact list with no question driving it | Every chapter must move the one big question forward |
-| Numbers without a comparison | Add the everyday equivalent in the next sentence |
-| A number from memory or a news site alone | Find it on the agency page or the paper, or cut it |
-| A source marker next to a claim | Remove it; the source goes in SOURCES only |
-| `[3D: crab nebula flyby]` | Only the listed bodies render; use `[NASA:]` for anything else |
-| Ending on "subscribe" or a statistic | End on the returning image and a meaning |
-| 1,600+ words | Too fast for this channel; cut to 1,400 |
+| "Hi everyone, today we'll look at…" | Open with a quote, a morning moment or a body gesture |
+| A personal story the owner never told | Use a real trigger: a new paper, an anniversary, a sky event |
+| A big number left bare | Bring it down to an everyday object in the next sentence |
+| Pure science with no art, design or human question | Add the bridge (painting, book, design object) |
+| Only one source for the main claim | Find the second, independent one, or soften the claim |
+| Ending on a fact or "subscribe" | Return to the opening, end on human will, give one small action |
+| A film clip or a copyrighted image | Public-domain painting, NASA image, our 3D or our drawing |
+| A quote from memory | Find its exact wording on a reliable page, or drop it |
