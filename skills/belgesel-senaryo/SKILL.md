@@ -7,7 +7,7 @@ description: Use when writing, revising or checking an English narration script 
 
 Writes `senaryo.txt`: an English narration script for an ~11 minute space-mystery documentary, in the tagged
 plain-text format that `python studio.py all epNN --script senaryo.txt` turns into a video (Kokoro voice
-`am_michael`, NASA images, Celestia/Blender 3D, at most 35 % AI images).
+`am_michael`, NASA images, Gaia Sky / Celestia / Blender 3D, at most 35 % AI images).
 
 **Core idea:** one big question, one journey to its answer, every big number made human-sized, calm pace with
 real silences, and only claims a primary source supports.
@@ -68,7 +68,7 @@ SOURCES:
 
 | Tag | Use |
 |---|---|
-| `[3D: body move]` | Our 3D flight. body: sun mercury venus earth moon mars jupiter saturn uranus neptune europa enceladus titan io pluto exoplanet. move: approach orbit flyby rise pullback drift. Nothing else works. |
+| `[3D: body move]` | Our 3D flight (Gaia Sky first, then Blender; `[GAIASKY:]` / `[CELESTIA:]` force one). body: sun mercury venus earth moon mars jupiter saturn uranus neptune europa enceladus titan io pluto exoplanet. move: approach orbit flyby rise pullback drift. Nothing else works. |
 | `[NASA: words]` | Real photo searched on images.nasa.gov. 2–5 concrete words: target + mission/instrument (`Titan lakes Cassini radar`, not `beautiful moon`). |
 | `[NASA-VIDEO: words]` | Real footage, same rule. |
 | `[AI: prompt]` | AI illustration (labelled in the description). Only where no real image or 3D can show it: a surface view nobody photographed, a process. One photorealistic scene, no text in the image. |

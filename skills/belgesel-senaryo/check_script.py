@@ -14,7 +14,7 @@ from textures import BODIES  # noqa: E402
 
 HYPE = ["incredible", "incredibly", "mind-blowing", "mind blowing", "shocking", "insane", "terrifying", "mysterious",
         "unbelievable", "you won't believe", "baffled", "jaw-dropping", "astonishing", "epic"]
-KNOWN = re.compile(r"\[(NASA-VIDEO|NASA|3D|CELESTIA|AI-VIDEO|AI|FILE|PAUSE|TEXT)\b", re.I)
+KNOWN = re.compile(r"\[(NASA-VIDEO|NASA|3D|GAIASKY|CELESTIA|AI-VIDEO|AI|FILE|PAUSE|TEXT)\b", re.I)
 
 
 def main(path, short=False):
@@ -60,7 +60,7 @@ def main(path, short=False):
                 run_key = key
                 if run_words > 26:            # about 10 s of the same picture
                     W(f"same picture for too long (about {run_words / 2.6:.0f} s): [{tag[0]}: {tag[1]}] - change the view")
-                if tag[0] in ("3D", "CELESTIA"):
+                if tag[0] in ("3D", "GAIASKY", "CELESTIA"):
                     t = tag[1].lower().split()
                     if not any(b in t for b in BODIES): F(f"3D body not known: [{tag[0]}: {tag[1]}]")
                     if not any(m in t for m in MOVES): W(f"3D move missing (one is picked for you): [{tag[0]}: {tag[1]}]")
@@ -79,7 +79,7 @@ def main(path, short=False):
         (F if not lo * 0.8 <= words <= hi * 1.15 else W)(f"{words} narration words (want {lo:,}-{hi:,})")
     tagged = sum(vis.values()) or 1
     ai = vis.get("AI", 0) + vis.get("AI-VIDEO", 0)
-    td = vis.get("3D", 0) + vis.get("CELESTIA", 0)
+    td = vis.get("3D", 0) + vis.get("GAIASKY", 0) + vis.get("CELESTIA", 0)
     real = real_n
     for (k, a), n in uses.items():
         if k != "3D" and n > 2: W(f"[{k}: {a}] used {n} times - each line should show something new")
