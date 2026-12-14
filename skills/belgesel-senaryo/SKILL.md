@@ -130,6 +130,46 @@ equivalent or a real moment (Bebar Bilim).
 Good: `Light from the Sun takes about eight minutes to reach us. [PAUSE] So every time we look at it, we see the past.`
 Bad: `Incredibly, the mind-blowing light from our star takes a shocking 8.3 minutes to travel 149.6 million km!`
 
+## Turning the script into a video on the Mac
+
+After the script is approved, give the owner these steps **in Turkish**, with the episode name filled in
+(a short folder name, lowercase, no spaces, e.g. `kandaki_demir`). The studio lives in `~/cosmic-storyline-studio`
+on his MacBook (M1 Pro). Every step runs in Terminal.
+
+1. **Get ready** (every new Terminal window):
+   ```
+   cd ~/cosmic-storyline-studio
+   git checkout script-skill
+   source .venv/bin/activate
+   ```
+2. **Save the script:** copy the whole senaryo.txt text, then
+   ```
+   mkdir -p episodes/<name>
+   pbpaste > episodes/<name>/senaryo.txt
+   ```
+3. **Check the tools** (optional, once): `python3 studio.py doctor`
+4. **Make the video:** `python3 studio.py all <name> --script episodes/<name>/senaryo.txt`
+   (add `--draft` for a quick low-resolution draft first). Use `python3`, not `python`.
+5. **Result:** `episodes/<name>/build/final.mp4` (the draft: `final_draft.mp4`), with `description.txt`
+   (chapters, SOURCES, visual credits) and `captions.srt` in the same folder.
+
+What the studio uses, all on the Mac, free: **Kokoro** voice `am_michael` (Piper for a `LANG: tr` episode);
+**NASA** images downloaded by search (needs internet); **mflux** (FLUX.2 klein 4B) for `[AI:]` images;
+**Gaia Sky** for `[3D:]` shots (best opened before the run; the studio tries to start it), **Blender** when Gaia Sky
+cannot film a shot; ffmpeg for the edit. `FORMAT: shorts` at the top makes a vertical 1080x1920 Short.
+
+**Before publishing:** open `description.txt` and check every NASA image under VISUAL CREDITS on its own page
+(credit and licence); some NASA pages carry images owned by others.
+
+**If something fails:**
+
+| Message | Fix |
+|---|---|
+| `can't open file ... studio.py` | You are in the home folder: `cd ~/cosmic-storyline-studio` |
+| `command not found: python` | Use `python3` |
+| `pathspec 'script-skill' did not match` | The repo was cloned with one branch: `git remote set-branches origin '*' && git fetch origin`, then `git checkout script-skill` |
+| `No module named 'cv2'` (or another module) | The environment is not active: `source .venv/bin/activate` |
+
 ## Common mistakes
 
 | Mistake | Fix |
