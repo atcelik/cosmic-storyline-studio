@@ -78,3 +78,15 @@
   `[TEXT: …]` (`on_screen_text`, ≤ 6 words). The old 140–160 wpm / 1,600–1,800 word figures in RETENTION_STANDARD and
   CHATGPT_HANDOFF stay superseded by the 2026-11-22 slow-pace decision.
 - Sample: `examples/titan_senaryo.txt` (Titan's methane rain), written with the skill; checker PASS, plans to 109 shots, ~10.7 min.
+
+## 2026-12-14 — script skill: two styles (owner choice "İki tarz")
+- The default style stays as it was (Xverse base + Bebar Bilim concreteness, 1,200–1,400 words).
+- Second style, only when the owner says "Barış Özcan tarzı": `skills/belgesel-senaryo/references/baris-ozcan.md`
+  (his spec: art + design + science, five phases, 750–1,500 words, long sentence + short punch, 4–7 s shots, output
+  senaryo.txt + plan.md). The two are never mixed. `check_script.py --style baris` checks it; `--timeline` prints
+  shot time codes for either style.
+- Rules for both: English narration (Turkish only on request), AI images ≤ 35 %, no subscribe call unless asked,
+  sources only in SOURCES, no film clips (copyright).
+- Adapted in the Barış Özcan file: no presenter or studio (pipeline visuals instead), no invented personal stories;
+  music per phase, music cuts at pauses, SFX and stamp animations are planned in plan.md only.
+- (An earlier commit made Barış Özcan the only style without the owner asking; it was reverted the same morning.)

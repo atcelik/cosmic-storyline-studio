@@ -1,6 +1,6 @@
 ---
 name: belgesel-senaryo
-description: Use when writing, revising or checking an English narration script for a Cosmic Storyline space documentary (about 11 minutes), when given a space topic or mystery and asked for a video script, or when a senaryo.txt for studio.py / local/planner.py needs to be written.
+description: Use when writing, revising or checking an English narration script for a Cosmic Storyline space documentary (about 11 minutes, or a 1-2 minute sample), when given a space topic or mystery and asked for a video script, when the owner asks for a "Barış Özcan tarzı" script, or when a senaryo.txt for studio.py / local/planner.py needs to be written.
 ---
 
 # Cosmic Storyline documentary script
@@ -13,6 +13,19 @@ plain-text format that `python studio.py all epNN --script senaryo.txt` turns in
 real silences, and only claims a primary source supports.
 
 The owner (Ahmet) writes in Turkish. Talk to him in Turkish; the script itself is always English.
+
+## Two styles: pick one per episode, never mix
+
+| Owner says | Style | Follow |
+|---|---|---|
+| nothing about style | **Default** (Xverse base + Bebar Bilim concreteness) | this file |
+| "Barış Özcan tarzı" / "Barış Özcan style" | **Barış Özcan** (art + design + science, five phases, 750-1,500 words) | `references/baris-ozcan.md` only; it replaces this file's structure, voice, length and output sections. Check with `--style baris`. |
+
+If it is unclear which style he wants, ask him before planning.
+
+**Rules for both styles:** narration in English (Turkish only when he asks: `LANG: tr`); AI images at most 35 %; no
+subscribe or like call unless he asks for it in that video; nothing next to claims, sources only in the `SOURCES:`
+list; every line has one visual tag; every chapter has a real photo or footage; no film clips (copyright).
 
 ## Workflow
 
