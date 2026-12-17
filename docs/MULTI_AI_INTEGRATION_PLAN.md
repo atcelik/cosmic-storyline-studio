@@ -158,3 +158,10 @@ The role split is defined, but the multi-AI system is **not yet operationally co
 - Updated `AGENTS.md` and `docs/AI_VISUAL_HANDOFF.md` with the handoff and validator operating instructions.
 - **Not implemented:** automatic file import/mapping, asset replacement flow, task/approval queue and live Claude/Gemini transfer.
 - **Test edilmedi:** no runtime test command was available through the connected GitHub app in this session. JSON files were parsed successfully with the integration; Python syntax and pytest results remain unverified.
+
+
+## Review packaging note — 2026-12-17
+
+- No new PR was opened from `multi-ai-foundation` yet. Its diff overlaps several files changed by open PR #2 (including `AGENTS.md`, `config.json`, `docs/DECISIONS.md`, `docs/VISUAL_STANDARD.md`, `local/planner.py`, `scripts/common.py`, `scripts/meta.py` and `scripts/validate.py`).
+- Keep PR #2 and the integration branch separate until their changes are reconciled. Opening a second PR against `mac-local` now would create duplicate/conflicting review scope.
+- PR #1 and PR #2 remain open and unmerged. No branch was merged, no deployment was made and nothing was uploaded or published.
