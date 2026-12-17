@@ -103,7 +103,7 @@ Style changes must identify their scope (current shot, current episode, or futur
 1. Confirm the three reference-channel source analyses and consolidate one Style DNA. **DONE:** the owner-approved unified Style DNA is recorded above; the earlier detailed analysis file is still not located.
 2. Audit existing episode/asset schemas and validator extension points. **PARTIAL:** generated-visual provenance was aligned in the PR branch and the multi-AI foundation branch; full manifest/batch schema audit remains.
 3. Define JSON schemas for batch requests, manifests and shared style configuration. **DONE (draft v1.0.0):** request schema, manifest schema, style schema and `config/visual-style.v1.json` are added. They are not yet runtime-validated.
-4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes. **NEXT.**
+4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes. **PARTIAL:** dry-run validator and regression tests are authored; importer is not implemented.
 5. Add a task/approval queue and AI role contracts. **PENDING.**
 6. Integrate the Claude/Gemini handoff with explicit human checkpoints. **PENDING; account and shared-folder access not verified.**
 7. Pilot on a non-release episode/sample; run repository tests and inspect rendered output. **PENDING.**
@@ -149,3 +149,12 @@ The role split is defined, but the multi-AI system is **not yet operationally co
 - Added `config/visual-style.v1.json` as the initial structured representation of the owner-approved unified visual identity.
 - Added `docs/AI_VISUAL_HANDOFF.md` describing deterministic shot/asset IDs, batches of 1–5 assets, manifest requirements, SHA-256 verification, safe relative paths, continuity and scientific safeguards.
 - The dry-run validator/importer, task queue, automated handoff, schema validation tests and Mac end-to-end pilot remain unimplemented / not tested.
+
+
+## 2026-12-17 validator checkpoint
+
+- Added `scripts/validate_visual_batch.py`: read-only dry-run checks for request/manifest/episode IDs, beat and shot mapping, complete asset coverage, status consistency, safe in-episode paths, file existence, byte size, SHA-256, image decoding/dimensions and optional ffprobe video metadata.
+- Added `tests/test_visual_batch.py` with valid delivery, checksum mismatch, missing manifest item, shot mismatch, path traversal and beat mismatch cases.
+- Updated `AGENTS.md` and `docs/AI_VISUAL_HANDOFF.md` with the handoff and validator operating instructions.
+- **Not implemented:** automatic file import/mapping, asset replacement flow, task/approval queue and live Claude/Gemini transfer.
+- **Test edilmedi:** no runtime test command was available through the connected GitHub app in this session. JSON files were parsed successfully with the integration; Python syntax and pytest results remain unverified.
