@@ -88,8 +88,12 @@ def main():
         if tr.get("type", "cut") != "cut" and not (0.2 <= float(tr.get("duration", 0.5)) <= 1.5):
             E_(f"{sid}: transition duration must be 0.2..1.5")
         vo = (s.get("voiceover") or "").strip()
-        if vo and re.search(r"\d", vo) and not s.get("claims"):
+        if vo and re.search(r"\d", vo) and not s.get("claims") and not ep.get("sources"):
             W_(f"{sid}: voice-over has numbers but no claims[] with a source")
+        if len((s.get("on_screen_text") or "").split()) > 6:
+            W_(f"{sid}: on-screen text is over 6 words")
+        if not 0 <= float(s.get("pause_after", 0)) <= 3:
+            E_(f"{sid}: pause_after must be 0..3 seconds")
         for c in s.get("claims", []):
             if not c.get("source_url"): E_(f"{sid}: claim without source_url")
             if not c.get("verified"):

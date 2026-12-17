@@ -1,0 +1,24 @@
+TITLE: The Big Dipper Is Slowly Coming Apart
+QUESTION: The Big Dipper looks fixed in our sky. Is it?
+
+# Seven stars
+Look north on a clear night, and seven bright stars draw a shape we call the Big Dipper. [NASA: Big Dipper night sky]
+They look like one family. [PAUSE] [FILE: assets/sky_bowl.mp4, OUR_CGI]
+They are not. [FILE: assets/sky_outsiders.mp4, OUR_CGI]
+
+# Five travel together | But two of them do not belong.
+Five of these stars move through space together, about eighty light years from us. [TEXT: 80 light years] [FILE: assets/sky_group.mp4, OUR_CGI]
+The light we see from them tonight left about eighty years ago. [FILE: assets/sky_light.mp4, OUR_CGI]
+The two at the ends, Dubhe and Alkaid, are farther away and are not part of the group. [PAUSE] [FILE: assets/sky_farther.mp4, OUR_CGI]
+
+# The shape will change | So the Dipper is slowly changing shape.
+Over a few thousand years, the change is too small to notice. [FILE: assets/sky_drift_small.mp4, OUR_CGI]
+Over fifty thousand years, the bowl opens and the handle bends. [TEXT: 50,000 years] [FILE: assets/sky_drift_big.mp4, OUR_CGI]
+The sky we know is one frame of a very slow film. [PAUSE] [FILE: assets/sky_frames.mp4, OUR_CGI]
+And we live in the time when these seven stars still make a Dipper. [NASA: Big Dipper night sky Earth]
+
+SOURCES:
+- AMNH Hayden Planetarium, SkyLight: The Big Dipper through time: five stars move together at 80-83 light years; the two end stars are farther (104 and 124 light years) and separate from the group; changes are small over a few thousand years and grow by 50,000 years. https://www.amnh.org/research/hayden-planetarium/blog/skylight-the-big-dipper-through-time
+- NASA APOD, The Big Dipper Cluster (17 March 2006): common motion of most Dipper stars, a loose nearby cluster. https://science.nasa.gov/image-article/apod-2006-march-17-the-big-dipper-cluster/
+- Wikipedia, Big Dipper: Dubhe and Alkaid are not part of the Ursa Major moving group; the bowl opens and the handle bends over 50,000 years. https://en.wikipedia.org/wiki/Big_Dipper
+- Star positions and motions in the visualization: Wikipedia, List of stars in Ursa Major and the pages of each star (Hipparcos data). https://en.wikipedia.org/wiki/List_of_stars_in_Ursa_Major

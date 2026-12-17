@@ -18,12 +18,16 @@ Script format (plain text, what you ask ChatGPT for; tags are optional):
                                (filmed in Gaia Sky when it is installed and knows the body, else Blender)
   [GAIASKY: body move]         the same, but always try Gaia Sky first
   [CELESTIA: body move]        the same, but try Celestia first (optional; switch it on in studio.json)
-  [AI: prompt]                 text-to-image + 2.5D camera move (internally tracked as GENERATED_VISUAL)
+  [AI: prompt]                 text-to-image + 2.5D camera move (internal provenance only)
   [AI-VIDEO: prompt]           real AI video through ComfyUI (slow; only if switched on in studio.json)
   [FILE: assets/x.jpg]         your own file; add a class after a comma: [FILE: assets/sky.mov, OUR_CGI]
   LANG: tr                     (optional) Turkish narration with a local Piper voice; keep tag words in English
   FORMAT: shorts               (optional, near the top) vertical 9:16 YouTube Short, 1080x1920, captions burned in
-  SOURCES:                     everything after this line is ignored (keep ChatGPT's source list there)
+  [TEXT: 252 km wide]          short on-screen text (a number or a name, <= 6 words) on the shot that holds the
+                               sentence just before the tag
+  [PAUSE] or [PAUSE: 1.5]      extra silence (seconds, default 1.2) after the sentence just before the tag;
+                               a pause also ends the shot there
+  SOURCES:                     the source list; it is not narration. Its lines go to the video description
 Untagged sentences get a visual automatically, mixed by the shares in studio.json ("mix")."""
 import json, re, urllib.request
 from pathlib import Path
@@ -31,6 +35,8 @@ from pathlib import Path
 from textures import BODIES, bodies_in, find_body
 
 TAG = re.compile(r"\[(NASA-VIDEO|NASA|3D|GAIASKY|CELESTIA|AI-VIDEO|AI|FILE)\s*:\s*([^\]]+)\]", re.I)
+MARK = re.compile(r"\[(PAUSE|TEXT)(?:\s*:\s*([^\]]*))?\]", re.I)
+PAUSE_DEFAULT, PAUSE_MIN, PAUSE_MAX = 1.2, 0.3, 3.0
 
 TERMS = [  # things the NASA library knows well; longest first so "black hole" wins over "hole"
     "james webb", "webb telescope", "hubble", "jwst", "cassini", "voyager", "juno", "galileo probe", "new horizons",
@@ -77,15 +83,41 @@ def terms_in(text):
     return found
 
 
+def marks(line):
+    """Take [PAUSE] and [TEXT: ...] out of a line (visual tags already removed).
+    -> (clean text, {words_before: pause_seconds}, [(words_before, text)])"""
+    pauses, texts, out, last = {}, [], [], 0
+    for m in MARK.finditer(line):
+        out.append(line[last:m.start()])
+        last = m.end()
+        pos = len(" ".join(out).split())
+        arg = (m.group(2) or "").strip()
+        if m.group(1).upper() == "PAUSE":
+            try:
+                sec = float(arg.lower().rstrip("s").replace(",", ".")) if arg else PAUSE_DEFAULT
+            except ValueError:
+                sec = PAUSE_DEFAULT
+            pauses[pos] = round(min(max(sec, PAUSE_MIN), PAUSE_MAX), 2)
+        elif arg:
+            texts.append((pos, arg))
+    out.append(line[last:])
+    return re.sub(r"\s+", " ", " ".join(out)).strip(), pauses, texts
+
+
 def parse(text):
-    """-> dict(title, question, chapters=[{title, because, lines:[(text, tag|None)]}])"""
-    title, question, fmt, lang, chapters = "", "", "", "", []
+    """-> dict(title, question, format, lang, sources=[str],
+               chapters=[{title, because, lines:[(text, tag|None, {"pauses": {...}, "texts": [...]})]}])"""
+    title, question, fmt, lang, chapters, sources, in_sources = "", "", "", "", [], [], False
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
             continue
+        if in_sources:
+            sources.append(re.sub(r"^[-*•]\s*", "", line))
+            continue
         if re.match(r"(SOURCES|KAYNAKLAR)\s*:?\s*$", line, re.I):   # the source list at the end is not narration
-            break
+            in_sources = True
+            continue
         m = re.match(r"(TITLE|QUESTION|FORMAT|LANG|LANGUAGE|DIL|DİL)\s*:\s*(.+)", line, re.I)
         if m:
             k, val = m.group(1).upper(), m.group(2).strip()
@@ -101,11 +133,34 @@ def parse(text):
         if not chapters:
             chapters.append({"title": "", "because": "", "lines": []})
         tag = TAG.search(line)
-        clean = TAG.sub("", line).strip()
+        clean, pauses, texts = marks(TAG.sub("", line))
         if clean:
-            chapters[-1]["lines"].append((clean, (tag.group(1).upper(), tag.group(2).strip()) if tag else None))
-    return {"title": title, "question": question, "format": fmt, "lang": lang,
+            chapters[-1]["lines"].append((clean, (tag.group(1).upper(), tag.group(2).strip()) if tag else None,
+                                          {"pauses": pauses, "texts": texts}))
+    return {"title": title, "question": question, "format": fmt, "lang": lang, "sources": sources,
             "chapters": [c for c in chapters if c["lines"]]}
+
+
+def line_shots(line, extra):
+    """Split one script line into shot voice-overs. A [PAUSE] always ends a shot.
+    -> [(voiceover, pause_after_seconds, on_screen_text)]"""
+    words = line.split()
+    cuts = sorted(p for p in extra["pauses"] if 0 < p < len(words))
+    out, start = [], 0
+    for end in cuts + [len(words)]:
+        if end > start:
+            for vo in chunk(sentences(" ".join(words[start:end]))):
+                out.append([vo, 0.0, None])
+        if out and end in extra["pauses"]:
+            out[-1][1] = extra["pauses"][end]
+        start = end
+    ends, n = [], 0                       # word index where each shot ends
+    for vo, _, _ in out:
+        n += len(vo.split()); ends.append(n)
+    for pos, txt in extra["texts"]:       # the shot holding the word just before the tag (or the first shot)
+        i = next((k for k, e in enumerate(ends) if max(pos, 1) <= e), len(out) - 1)
+        out[i][2] = txt if out[i][2] is None else out[i][2] + " " + txt
+    return [tuple(x) for x in out]
 
 
 def ask_llm(llm, chapter, vo):
@@ -145,7 +200,7 @@ def plan(text, ep_id, studio, cfg_tts=None):
     for b in bodies_in(sc["title"] + " " + sc["question"]):
         counts[b] = counts.get(b, 0) + 2
     for ch in sc["chapters"]:
-        for t, _ in ch["lines"]:
+        for t, _, _ in ch["lines"]:
             for b in bodies_in(t):
                 counts[b] = counts.get(b, 0) + 1
     main = sorted(counts, key=lambda b: -counts[b])          # the episode's subjects, most mentioned first
@@ -156,11 +211,11 @@ def plan(text, ep_id, studio, cfg_tts=None):
         if bi > 1:
             b["because"] = ch["because"] or "But the story did not end there."
         beats.append({k: v for k, v in b.items() if v is not None})
-        chapter_body = find_body(ch["title"] + " " + " ".join(t for t, _ in ch["lines"]), main) or (main[0] if main else None)
-        for line, tag in ch["lines"]:
-            vos = chunk(sentences(line))
+        chapter_body = find_body(ch["title"] + " " + " ".join(t for t, _, _ in ch["lines"]), main) or (main[0] if main else None)
+        for line, tag, extra in ch["lines"]:
+            vos = line_shots(line, extra)
             group = None
-            for k, vo in enumerate(vos):
+            for k, (vo, pause, on_text) in enumerate(vos):
                 n += 1
                 sid = f"S{n:03d}"
                 named = find_body(vo, main)
@@ -229,7 +284,13 @@ def plan(text, ep_id, studio, cfg_tts=None):
                     shot["visual"] = {"type": "video" if vid else "still", "file": f, "source_class": cls,
                                       "credit": "FILL IN: credit" if cls not in ("OUR_CGI", "GENERATED_VISUAL") else "Our own material",
                                       "source_url": "FILL IN: source page", "credit_verified": False}
+                    if vid and shots and shots[-1]["visual"].get("file") == f:
+                        shot["visual"]["continue"] = True      # same clip as the shot before: pick up where it stopped
                     used["real"] += 1
+                if pause:
+                    shot["pause_after"] = pause
+                if on_text:
+                    shot["on_screen_text"] = on_text
                 shots.append(shot)
         if shots:
             shots[-1]["transition_out"] = {"type": "crossfade", "duration": 0.6}   # soft change between chapters
@@ -239,6 +300,8 @@ def plan(text, ep_id, studio, cfg_tts=None):
                       "central_question": sc["question"] or sc["title"] or "What is out there?"},
           "voice": {"engine": v.get("engine", "kokoro"), "voice": v.get("voice", "am_michael"), "speed": v.get("speed", 1.0)},
           "beats": beats, "shots": shots}
+    if sc["sources"]:
+        ep["sources"] = sc["sources"]
     if shots and shots[-1].get("transition_out"):
         shots[-1]["transition_out"] = {"type": "cut"}
     if (studio.get("format") or sc.get("format") or "").startswith(("short", "9:16", "vertical", "dikey")):

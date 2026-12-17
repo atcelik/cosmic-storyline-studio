@@ -170,7 +170,9 @@ def write_plan_txt(ep, path):
         what = (f"3D {g['body']} {g['move']}" if g.get("kind") == "3d" else
                 f"AI: {g['prompt'][:70]}" if g.get("kind", "").startswith("ai") else
                 f"NASA search: {v['search_query']}" if v.get("search_query") else f"file: {v.get('file')}")
-        lines.append(f"{s['id']}  [{what}]\n      {s['voiceover']}")
+        extra = (f"  text: {s['on_screen_text']}" if s.get("on_screen_text") else "") + \
+                (f"  pause +{s['pause_after']}s" if s.get("pause_after") else "")
+        lines.append(f"{s['id']}  [{what}]{extra}\n      {s['voiceover']}")
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 SOURCE_CLASSES = {"REAL_PHOTO", "REAL_VIDEO", "PROCESSED_DATA", "SCIENTIFIC_CGI", "ARTIST_CONCEPT", "OUR_CGI", "GENERATED_VISUAL"}
-# Classes made by this project or its generation workflow; no external archive credit page is required.
+# Internally created or generated visuals do not require an external archive credit.
 SELF_MADE = {"OUR_CGI", "GENERATED_VISUAL"}
 CAMERA_MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "hold"}
 TRANSITIONS = {"cut", "crossfade", "dip_black", "dip_white", "push_left", "push_right", "zoom_through"}
@@ -70,7 +70,7 @@ def build_timeline(ep, cfg, vo=None):
             vo_d = (vo or {}).get(s["id"]) or est_vo_seconds(text, t["words_per_sec"])
         prev_d = req[i - 1][1] if i > 0 else 0.0
         lead = float(s.get("vo_lead", t["vo_lead"])) + 0.5 * prev_d
-        tail = t["vo_tail"] + 0.5 * req[i][1]
+        tail = t["vo_tail"] + float(s.get("pause_after", 0)) + 0.5 * req[i][1]   # [PAUSE] adds silence
         need = lead + vo_d + tail if text else 0.0
         dur = max(float(s.get("min_duration", 0)), need, t["min_shot"])
         durs.append((dur, vo_d, lead))

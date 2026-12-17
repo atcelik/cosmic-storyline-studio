@@ -48,6 +48,8 @@ def main():
         if b.get("chapter") and b["id"] in start_of_beat:
             m = int(start_of_beat[b["id"]] // 60); sec = int(start_of_beat[b["id"]] % 60)
             lines.append(f"{m}:{sec:02} {b['chapter']}")
+    if ep.get("sources"):                       # the script's SOURCES list (owner rule 2026-12-13)
+        lines += ["", "SOURCES"] + [f"- {x}" for x in ep["sources"]]
     lines += ["", "VISUAL CREDITS"]
     seen = set()
     for s in ep["shots"]:
