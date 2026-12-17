@@ -48,6 +48,8 @@ def main():
         if b.get("chapter") and b["id"] in start_of_beat:
             m = int(start_of_beat[b["id"]] // 60); sec = int(start_of_beat[b["id"]] % 60)
             lines.append(f"{m}:{sec:02} {b['chapter']}")
+    if ep.get("sources"):                       # the script's SOURCES list (owner rule 2026-12-13)
+        lines += ["", "SOURCES"] + [f"- {x}" for x in ep["sources"]]
     lines += ["", "VISUAL CREDITS"]
     seen = set()
     for s in ep["shots"]:
@@ -61,13 +63,9 @@ def main():
         lines.append(f"- [3D visualization] {tc}")
     m = ep.get("music")
     if m: lines.append(f"- Music: {m.get('credit','?')} ({m.get('license','?')})")
-    ai = sorted({s["visual"].get("generator", "a local text-to-image model") for s in ep["shots"]
-                 if s["visual"].get("source_class") == "AI_GENERATED"})
     lines += ["", "NOTES"]
-    if ai:
-        lines.append(f"Some illustrative images were generated with AI ({', '.join(ai)}); they are not photographs.")
     lines += [
-              "Some visuals are scientific visualizations, artist's concepts or illustrations; they are labelled on screen.",
+              "Some visuals are scientific visualizations, artist's concepts or illustrative reconstructions; they are not archival photographs.",
               f"Narration: synthetic voice ({ep.get('voice', {}).get('engine', cfg['tts']['engine'])}).",
               "Not endorsed by NASA, ESA or any agency."]
     (build / "description.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "local"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import comfy, image_gen, planner, scenes, textures  # noqa: E402
+import comfy, image_gen, planner, scenes, textures, common  # noqa: E402
 from depth_video import depth_heuristic, render  # noqa: E402
 
 SCRIPT = (ROOT / "examples" / "ornek_senaryo.txt").read_text()
@@ -41,6 +41,66 @@ def test_plan_structure_and_tags():
 def test_plan_without_ai_uses_no_ai():
     ep = planner.plan(SCRIPT.replace("[AI:", "[NASA:"), "t", {"image": {"backend": "none"}})
     assert not any(x["visual"].get("gen", {}).get("kind", "").startswith("ai") for x in ep["shots"])
+
+
+def test_generated_visuals_have_internal_provenance_and_no_fixed_quota():
+    ep = planner.plan(SCRIPT, "t", {"image": {"backend": "mflux"}})
+    generated = [x for x in ep["shots"] if x["visual"].get("gen", {}).get("kind", "").startswith("ai")]
+    assert generated
+    assert all(x["visual"]["source_class"] == "GENERATED_VISUAL" for x in generated)
+    cfg = common.load_config()
+    assert "max_ai_share" not in cfg["retention"]
+    assert "GENERATED_VISUAL" in common.SOURCE_CLASSES
+    assert "GENERATED_VISUAL" in common.SELF_MADE
+    assert "GENERATED_VISUAL" not in cfg["label_classes"]
+    assert "GENERATED_VISUAL" not in cfg["labels"]
+
+
+PAUSE_TEXT = """TITLE: Light from the past
+QUESTION: How old is the light we see?
+
+# Eight minutes
+Light from the Sun takes about eight minutes to reach us. [TEXT: 8 minutes] [PAUSE] So every time you look at it, you are looking into the past. [NASA: Sun SDO]
+The nearest star after the Sun is about four light years away. [PAUSE: 2] [TEXT: 4.2 light years]
+
+SOURCES:
+- NASA: How far away is the Sun? https://example.org/sun
+- ESA: Proxima Centauri https://example.org/proxima
+"""
+
+
+def test_pause_and_text_tags():
+    ep = planner.plan(PAUSE_TEXT, "t", {"image": {"backend": "none"}})
+    s = ep["shots"]
+    assert s[0]["voiceover"] == "Light from the Sun takes about eight minutes to reach us."   # a pause ends the shot
+    assert s[0]["pause_after"] == 1.2 and s[0]["on_screen_text"] == "8 minutes"
+    assert s[1]["voiceover"].startswith("So every time") and "pause_after" not in s[1] and "on_screen_text" not in s[1]
+    assert s[0]["visual"]["search_query"] == "Sun SDO"                       # the visual tag still works
+    assert s[-1]["pause_after"] == 2.0 and s[-1]["on_screen_text"] == "4.2 light years"
+    assert not any("[" in x["voiceover"] for x in s)                         # no tag is read aloud
+    assert ep["sources"] == ["NASA: How far away is the Sun? https://example.org/sun",
+                             "ESA: Proxima Centauri https://example.org/proxima"]
+
+
+def test_pause_lengthens_the_shot():
+    from common import build_timeline, load_config
+    ep = planner.plan(PAUSE_TEXT, "t", {"image": {"backend": "none"}})
+    cfg = load_config()
+    with_p = build_timeline(ep, cfg)["shots"][0]["dur"]
+    ep["shots"][0].pop("pause_after")
+    assert abs(with_p - build_timeline(ep, cfg)["shots"][0]["dur"] - 1.2) < 1e-6
+
+
+def test_same_file_clip_continues():
+    txt = "# A\nFirst line here. [FILE: assets/a.mp4, OUR_CGI]\nSecond line here. [FILE: assets/a.mp4, OUR_CGI]\n" \
+          "Third line here. [FILE: assets/b.mp4, OUR_CGI]\n"
+    s = planner.plan(txt, "t", {"image": {"backend": "none"}})["shots"]
+    assert [x["visual"].get("continue", False) for x in s] == [False, True, False]
+
+
+def test_pause_value_is_clamped():
+    _, p, _ = planner.marks("A fact. [PAUSE: 9] Next. [PAUSE: 0,1]")
+    assert p == {2: 3.0, 3: 0.3}
 
 
 def test_validator_accepts_planned_episode(tmp_path):

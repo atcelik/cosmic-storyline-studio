@@ -1,36 +1,50 @@
 # Visual quality standard
 
-## Output
-1920×1080, 16:9, 30 fps, H.264 (CRF 18, `medium`), BT.709 tagged, AAC 192 kbps, MP4 with faststart.
-Do not upscale 24 fps material and call it 30 fps motion.
+## Output and technical floor
+1920×1080, 16:9, 30 fps, H.264 (CRF 18, `medium`), BT.709 tagged, AAC 192 kbps, MP4 with faststart. Shorts are rendered natively at 1080×1920.
 
-## Source resolution (validator checks with `--assets`)
+## Source selection and internal provenance
+Choose the visual method shot by shot according to narrative need, scientific accuracy, quality and available material:
+- `REAL_PHOTO`: camera image from a spacecraft, telescope or astronaut.
+- `REAL_VIDEO`: authentic recorded footage.
+- `PROCESSED_DATA`: measurements rendered as images, composites, maps or false-colour data.
+- `SCIENTIFIC_CGI`: scientific visualization or simulation.
+- `ARTIST_CONCEPT`: an artist's depiction of something not directly observed.
+- `OUR_CGI`: original graphics, diagrams, charts or Blender/3D scenes.
+- `GENERATED_VISUAL`: internally tracked generated illustrative image/video.
+
+There is no fixed percentage or quota for generated visuals. Do not select a source type merely to satisfy a ratio. Generated visuals are not archival evidence: never present them as a real spacecraft/telescope photograph or direct observation. Keep provenance in episode data and asset manifests; do not show an AI-specific label in the video or add an AI-specific on-screen badge. Where context is needed, use a neutral description such as “Illustration” or “Digital reconstruction”.
+
+Real images, scientific data and authentic footage remain important evidence sources when they best serve the scene. A generated or reconstructed shot may be preferable when a real camera image cannot exist or when a controlled cinematic explanation is needed. State uncertainty accurately and do not invent scientific detail for visual impact.
+
+## Cinematic quality bar
+Every shot must be designed, not merely filled with an image:
+- **Composition:** deliberate subject placement, readable silhouette, foreground/midground/background separation and clear visual hierarchy.
+- **Lighting:** coherent key/rim/fill logic, physically plausible illumination where applicable, controlled highlights and preserved shadow detail.
+- **Depth and scale:** credible scale cues, atmospheric perspective where appropriate, spatial depth and camera movement that communicates the subject.
+- **Camera language:** motivated establishing shots, fly-throughs, orbits, close-ups and reveals; movement must serve the story rather than decorate it.
+- **Continuity:** the same object, planet, spacecraft or environment must retain consistent shape, colour, lighting direction, scale and design across connected shots.
+- **Photorealism where appropriate:** avoid plastic, toy-like, painterly or obviously synthetic appearance when a scene is meant to look photographic. Artist concepts and explanatory diagrams should remain clearly designed as such rather than falsely photorealistic.
+- **Scientific integrity:** orbital geometry, relative scale, lighting, planetary features and physical behaviour must not be fabricated. If a visual is illustrative or uncertain, narration and source notes must not imply direct observation.
+
+A high pixel count does not rescue weak composition, incorrect lighting, implausible physics or inconsistent assets.
+
+## Resolution and asset quality
 - Stills used with camera motion: ≥ 2560 px wide (warn below), ≥ 3840 px preferred. < 1280 px is an error.
-- Always download the **original / largest** file, never the "large/medium" preview if an original exists.
-- Videos: ≥ 1080p; 30 or 60 fps preferred; clip must be at least as long as its shot (else the last frame freezes).
-- Panoramas (very wide images) are good for `pan_left/right`.
+- Download the original/largest available file when licensing and access permit; do not use a small preview when a suitable original exists.
+- Videos: ≥ 1080p; 30 or 60 fps preferred; clip must be at least as long as its shot (otherwise the last frame freezes).
+- Do not crop away essential scientific context simply to fill the frame.
 
-## Source classes (labels are drawn on screen automatically)
-| Class | Meaning | Example |
-|---|---|---|
-| REAL_PHOTO | camera image from a spacecraft/telescope/astronaut | Cassini photo of Enceladus plumes |
-| REAL_VIDEO | real footage | ISS video |
-| PROCESSED_DATA | real measurements turned into an image (false colour, composites, maps) | Webb spectrum, mission map |
-| SCIENTIFIC_CGI | agency-made visualization/simulation | NASA SVS animation |
-| ARTIST_CONCEPT | agency illustration of something not observed | interior-ocean cut-away |
-| OUR_CGI | graphics we make (diagrams, Blender, charts) | scale comparison |
+## Camera and transitions
+- Follow the documentary camera contract in `AGENTS.md`: constant linear motion, subtle float ≤ 0.004, hard cuts by default, dissolves only for a change of time or place.
+- No shake, no `zoompan`. Parallax is limited to a single body on black space (`layer: body)); never apply it to limb/plume photos or ringed planets.
+- Use a motivated focus point. Every camera move must preserve the subject and avoid exposing image edges.
+- The existing mix of 3D fly-throughs, authentic imagery and data is a flexible creative guide, not a forced shot ratio.
 
-Rules: real material first; where nothing can be photographed, use the matching labelled class. Never use generative-AI images.
-Label text appears for ~3 s at the start of a shot when the class or credit changes; hide with `"label": false` only for OUR_CGI.
+## On-screen graphics and chapter cards
+- No corner labels, persistent HUDs, AI-specific labels or AI-specific badges.
+- Use the existing fading top-left chapter card only at chapter starts. It may contain the brand, chapter title, short subtitle and a small neutral source description (for example, “Photo · NASA/JPL” or “Illustration · Cosmic Storyline”); it fades out completely.
+- Keep other on-screen text sparse and readable. Text must add information, not decorate the frame.
 
-## Camera
-- Eased (smootherstep) move over the whole shot; sub-pixel exact. No shake, no x/y sine drift, no `zoompan`.
-- `focus` [x, y] in 0..1 picks the point of interest (a plume, a crater). The camera never shows outside the image.
-- Typical: push_in 0.06 on faces/features, pull_out 0.06 to reveal context, pan on wide images.
-
-## Look
-- Keep the original colours; no heavy filters. Dark space images: avoid crushing blacks (encoder CRF 18 handles it).
-- Use `crossfade` (0.4–0.7 s) between related images; event transitions at beat changes only.
-
-## Credits
-Each non-OUR_CGI shot needs `credit` and `source_url`. Typical required wording differs per archive (NASA/JPL-Caltech, ESA/Webb, ESO/…); copy it from the item's page, then set `credit_verified: true`. Check the page for restrictions on people, logos or third-party material.
+## Credits and licences
+Every externally sourced asset must have its own source URL, credit and licence/reuse check. Copy required credit wording from the item's own page and set `credit_verified: true` only after checking that page. Do not imply NASA/ESA endorsement. Internally generated visuals and original CGI do not need an external archive credit, but their provenance must remain recorded in project data.

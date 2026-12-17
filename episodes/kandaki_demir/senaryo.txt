@@ -1,0 +1,16 @@
+TITLE: The Iron in Your Blood
+QUESTION: Where did the iron in our blood come from?
+FORMAT: shorts
+
+There is a star inside every drop of your blood. [AI: macro cinematic view of a red blood cell moving through a dark human blood vessel, scientifically plausible, dramatic but restrained lighting]
+Your body carries about four grams of iron. [TEXT: 4 grams] [NASA: iron meteorite close up]
+That is roughly enough to make a small nail. [AI: a small iron nail resting beside a subtle scientific illustration of a human blood cell, cinematic macro composition]
+But Earth did not make that iron. [PAUSE: 1] [3D: earth pullback]
+Long before our planet existed, massive stars forged many of the elements we carry. [NASA: massive star Eta Carinae]
+When some of those stars exploded, they scattered material into space. [NASA: supernova remnant Chandra]
+That material became part of the clouds that formed the Sun, Earth, and eventually us. [3D: sun approach]
+So the next time you feel your heartbeat, remember: some of its iron began in stars that died before our world was born. [PAUSE: 1.5] [NASA: Milky Way galactic center]
+
+SOURCES:
+- Harvard BioNumbers 104009 (Halliwell and Gutteridge, Biochem J 1984): an adult human contains about 4 g of iron; about 67 % is in haemoglobin. https://bionumbers.hms.harvard.edu/bionumber.aspx?id=104009
+- ESA, Supernovas blast iron into interstellar space (2025): iron forms in massive stars and is dispersed into space when they explode. https://www.esa.int/ESA_Multimedia/Images/2025/02/Supernovas_blast_iron_into_interstellar_space

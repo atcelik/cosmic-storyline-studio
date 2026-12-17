@@ -64,3 +64,46 @@
 - (superseded) Celestia: no headless mode, but the owner's Mac has a screen, so 3D shots are filmed in the open Celestia window by a generated CELX script (owner OK 2026-12-13); Blender is the fallback.
 - Status: see `docs/MAC_LOCAL.md` (tested in a Linux sandbox; nothing run on macOS yet).
 - 2026-12-13 (later): owner declined the fast distilled Wan 2.2 build; AI video stays as it was (opt-in ComfyUI workflow).
+
+## 2026-12-13 — script skill (historical; superseded on 2026-12-17)
+- Owner asked for his own Claude skill that writes the English documentary scripts. Added `skills/belgesel-senaryo/`
+  (`SKILL.md` + `check_script.py`), built from the research doc "Belgesel senaryo skill'i için araştırma".
+- Owner rules it follows: one big question and one journey per video; an everyday comparison for every big number;
+  1,200–1,400 words for ~11 min; a short pause after big facts; English, short sentences, "we", no hype, honest
+  "we don't know yet"; the former 35% AI-image cap (superseded on 2026-12-17); no subscribe call unless he asks for that video.
+- Owner rule: nothing is placed next to claims in the script. Sources are listed only in the `SOURCES:` block at the end,
+  which now reaches the video description (`episode.sources` → `meta.py`). This supersedes per-shot `claims[]` for
+  episodes planned from a script; the validator no longer warns about numbers without claims when `sources` exists.
+- New planner tags: `[PAUSE]` / `[PAUSE: s]` (ends the shot, adds `pause_after` seconds of silence, 0.3–3 s) and
+  `[TEXT: …]` (`on_screen_text`, ≤ 6 words). The old 140–160 wpm / 1,600–1,800 word figures in RETENTION_STANDARD and
+  CHATGPT_HANDOFF stay superseded by the 2026-11-22 slow-pace decision.
+- Sample: `examples/titan_senaryo.txt` (Titan's methane rain), written with the skill; checker PASS, plans to 109 shots, ~10.7 min.
+
+## 2026-12-14 — script skill: two styles (historical; superseded on 2026-12-17)
+- The default style stays as it was (Xverse base + Bebar Bilim concreteness, 1,200–1,400 words).
+- Former separate creator-style mode (removed on 2026-12-17): `skills/belgesel-senaryo/references/baris-ozcan.md`
+  (the former separate specification: art + design + science, five phases, 750–1,500 words, long sentence + short punch, 4–7 s shots, output
+  senaryo.txt + plan.md). The separate mode and `--style baris` option have been removed; `--timeline` prints
+  shot time codes for either style.
+- Former shared rules: English narration (Turkish only on request), the former AI-image cap (removed on 2026-12-17), no subscribe call unless asked,
+  sources only in SOURCES, no film clips (copyright).
+- Adapted in the Barış Özcan file: no presenter or studio (pipeline visuals instead), no invented personal stories;
+  music per phase, music cuts at pauses, SFX and stamp animations are planned in plan.md only.
+- (An earlier commit made Barış Özcan the only style without the owner asking; it was reverted the same morning.)
+
+
+## 2026-12-17 — unified documentary writing identity supersedes two-style mode
+- The owner approved one Cosmic Storyline creative identity combining curiosity-led narrative and emotional payoff, scientific depth and clarity, and cinematic visual storytelling.
+- This supersedes the 2026-12-14 two-style decision. There is no default/Barış Özcan switch, no `--style baris` mode and no separate creator-style reference document. Every long documentary and Short uses the same original Cosmic Storyline identity.
+- High-level craft principles from the three reference channels may inform the combined identity, but no creator's voice, likeness, persona, signature wording, thumbnails or shot-by-shot expression may be imitated.
+- There is no fixed AI/generated-visual percentage or quota. Choose each shot's visual method according to story, evidence, scientific integrity, visual quality, rights and practical availability.
+- `[AI:]` / `[AI-VIDEO:]` are internal production instructions only. No AI-specific visible label, badge or watermark is added to the video. Generated reconstructions must not be presented as archival photographs or direct observations.
+- Keep `[PAUSE]`, `[TEXT]`, `SOURCES:` propagation, timeline output, Shorts support and the Big Dipper sample intact.
+
+## 2026-12-17 — unified Cosmic Storyline writing identity supersedes two-style mode
+- The owner approved one original Cosmic Storyline identity: curiosity-led narrative and emotional payoff, scientific depth and clarity, and cinematic visual storytelling.
+- This supersedes the 2026-12-14 two-style decision. There is no default/Barış Özcan switch, no `--style baris` mode and no separate creator-style reference document. Every long documentary and Short uses the same identity.
+- The three reference channels inform high-level craft principles only; do not imitate any creator's voice, likeness, persona, signature wording, thumbnails or shot-by-shot expression.
+- There is no fixed AI/generated-visual percentage or quota. Choose each shot's visual method according to story, evidence, scientific integrity, visual quality, rights and practical availability.
+- `[AI:]` / `[AI-VIDEO:]` are internal production instructions only. No AI-specific visible label, badge or watermark is added. Generated reconstructions must not be presented as archival photographs or direct observations.
+- Preserve `[PAUSE]`, `[TEXT]`, `SOURCES:` propagation, timeline output, Shorts support and the Big Dipper sample.

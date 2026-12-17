@@ -88,8 +88,12 @@ def main():
         if tr.get("type", "cut") != "cut" and not (0.2 <= float(tr.get("duration", 0.5)) <= 1.5):
             E_(f"{sid}: transition duration must be 0.2..1.5")
         vo = (s.get("voiceover") or "").strip()
-        if vo and re.search(r"\d", vo) and not s.get("claims"):
+        if vo and re.search(r"\d", vo) and not s.get("claims") and not ep.get("sources"):
             W_(f"{sid}: voice-over has numbers but no claims[] with a source")
+        if len((s.get("on_screen_text") or "").split()) > 6:
+            W_(f"{sid}: on-screen text is over 6 words")
+        if not 0 <= float(s.get("pause_after", 0)) <= 3:
+            E_(f"{sid}: pause_after must be 0..3 seconds")
         for c in s.get("claims", []):
             if not c.get("source_url"): E_(f"{sid}: claim without source_url")
             if not c.get("verified"):
@@ -116,9 +120,6 @@ def main():
         hold = (s.get("camera") or {}).get("move", "push_in") == "hold" and (s.get("visual") or {}).get("type") != "video"
         run_h = run_h + 1 if hold else 0
         if run_h > R["max_hold_run"]: W_(f"{s['id']}: {run_h} static 'hold' shots in a row")
-    ai = sum(1 for s in shots if s["visual"].get("source_class") == "AI_GENERATED")
-    if ai / len(shots) > cfg["retention"].get("max_ai_share", 0.35):
-        W_(f"AI-generated shots are {ai}/{len(shots)} ({100 * ai // len(shots)} %): above retention.max_ai_share; prefer real images")
     ours = sum(1 for s in shots if s["visual"].get("source_class") == "OUR_CGI")
     share = cfg["retention"].get("max_cgi_share", 0.6)
     if ours > share * len(shots): W_(f"{ours}/{len(shots)} shots are OUR_CGI; keep it <= {share:.0%} (mix with real NASA imagery)")
