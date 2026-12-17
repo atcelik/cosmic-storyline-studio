@@ -99,3 +99,11 @@
 - There is no fixed AI/generated-visual percentage or quota. Choose each shot's visual method according to story, evidence, scientific integrity, visual quality, rights and practical availability.
 - `[AI:]` / `[AI-VIDEO:]` are internal production instructions only. No AI-specific visible label, badge or watermark is added to the video. Generated reconstructions must not be presented as archival photographs or direct observations.
 - Keep `[PAUSE]`, `[TEXT]`, `SOURCES:` propagation, timeline output, Shorts support and the Big Dipper sample intact.
+
+## 2026-12-17 — unified Cosmic Storyline writing identity supersedes two-style mode
+- The owner approved one original Cosmic Storyline identity: curiosity-led narrative and emotional payoff, scientific depth and clarity, and cinematic visual storytelling.
+- This supersedes the 2026-12-14 two-style decision. There is no default/Barış Özcan switch, no `--style baris` mode and no separate creator-style reference document. Every long documentary and Short uses the same identity.
+- The three reference channels inform high-level craft principles only; do not imitate any creator's voice, likeness, persona, signature wording, thumbnails or shot-by-shot expression.
+- There is no fixed AI/generated-visual percentage or quota. Choose each shot's visual method according to story, evidence, scientific integrity, visual quality, rights and practical availability.
+- `[AI:]` / `[AI-VIDEO:]` are internal production instructions only. No AI-specific visible label, badge or watermark is added. Generated reconstructions must not be presented as archival photographs or direct observations.
+- Preserve `[PAUSE]`, `[TEXT]`, `SOURCES:` propagation, timeline output, Shorts support and the Big Dipper sample.
