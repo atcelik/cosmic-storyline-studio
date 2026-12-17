@@ -20,7 +20,7 @@ Add a controlled multi-AI production coordination layer without replacing the ex
 ## Existing work that must not be duplicated
 
 - Open PR #1: optional manual private YouTube upload workflow. It is not automatic publishing.
-- Open PR #2: documentary script skill, pause/text tags, source-list propagation and Big Dipper sample. Its base is `mac-local`; do not recreate these changes.
+- Open PR #2: documentary script skill, unified Cosmic Storyline identity, pause/text tags, source-list propagation and Big Dipper sample. Its base is `mac-local`; do not recreate these changes. The old separate creator mode and fixed 35% AI-image cap have been removed from the PR.
 - Existing production modules and their tests remain authoritative. New orchestration should call or adapt existing contracts rather than introduce a parallel renderer.
 
 ## Target responsibility model
@@ -41,7 +41,7 @@ Add a controlled multi-AI production coordination layer without replacing the ex
 ### ChatGPT — architecture, scientific review and quality oversight
 - Handle architecture decisions, high-impact scientific checks, consistency reviews and exceptional arbitration.
 - The routine production pipeline must not depend on ChatGPT availability or usage limits.
-- The owner retains final approval and publishing authority.
+- **Owner:** supplies the topic and constraints, resolves genuinely material creative choices, approves the final script/visual review and alone authorizes publication. No need to manually write prompts or move assets between arbitrary folders once the handoff tooling is built.
 
 ## Confirmed reference channels and their contribution
 
@@ -101,17 +101,30 @@ Style changes must identify their scope (current shot, current episode, or futur
 ## Implementation sequence
 
 1. Confirm the three reference-channel source analyses and consolidate one Style DNA. **DONE:** the owner-approved unified Style DNA is recorded above; the earlier detailed analysis file is still not located.
-2. Audit existing episode/asset schemas and validator extension points. **PARTIAL:** source-class and quota extension points were inspected and the generated-visual source contract was aligned; full manifest/batch schema audit remains.
-3. Define JSON schemas for batch manifests and style configuration. **NEXT:** not implemented.
+2. Audit existing episode/asset schemas and validator extension points. **PARTIAL:** generated-visual provenance was aligned in the PR branch and the multi-AI foundation branch; full manifest/batch schema audit remains.
+3. Define JSON schemas for batch manifests and style configuration. **NEXT:** not implemented. These schemas are the next concrete deliverable because they define how Claude's shot IDs and Gemini's returned files match without manual guessing.
 4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes.
 5. Add a task/approval queue and AI role contracts.
 6. Integrate the Claude/Gemini handoff with explicit human checkpoints.
 7. Pilot on a non-release episode/sample; run repository tests and inspect rendered output.
 8. Open a review PR. Do not merge, deploy, upload or publish without explicit owner approval.
 
-## Known documentation inconsistency to resolve
+## Status correction — 2026-12-17
 
-Older files and an open script-skill PR still contain an AI-specific label and a 35% cap. The owner decision on 2026-12-17 supersedes those limits. Align the production code, script checker and all affected documentation on `GENERATED_VISUAL` as internal provenance only, with no fixed quota and no AI-specific on-screen label. Preserve source verification and scientific integrity.
+- The owner explicitly rejected an AI-specific visible label and any fixed 35% generated-image quota. These are not project rules.
+- `GENERATED_VISUAL` is internal provenance metadata only. There is no fixed generated-visual quota; choose visual methods per shot based on story, scientific integrity, quality, rights and availability.
+- PR #2 has been revised to one unified Cosmic Storyline writing identity; the separate Barış Özcan style mode and its reference file were removed. `[PAUSE]`, `[TEXT]`, source propagation and the Big Dipper example remain.
+- PR #2 is still open and unmerged. Its revised tests have not been run. Do not merge until CI/review checks pass and the owner approves.
+
+## Operational readiness
+
+The role split is defined, but the multi-AI system is **not yet operationally connected**:
+- Claude and Gemini accounts have not been connected to the repository or shared Mac workspace by this workflow.
+- A shared folder, permissions and a deterministic asset handoff have not been verified.
+- Batch manifest/style schemas, validator/importer, task queue and approval checkpoints remain to be implemented.
+- The existing Mac pipeline remains the intended renderer; no parallel render pipeline is planned.
+- Manual transfer is the initial fallback until secure, reliable handoff is implemented.
+
 
 ## Verification status
 
