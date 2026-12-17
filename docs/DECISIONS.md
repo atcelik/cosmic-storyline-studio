@@ -81,3 +81,12 @@
 **Reason:** Prevent ambiguous filenames, manual shot matching, silent omissions and continuity loss when visual generation is delegated. Preserve the existing episode schema and Mac renderer rather than creating a parallel production pipeline.
 
 **Scope:** Contract and documentation only. The validator/importer, automated transfer, approval queue and end-to-end runtime verification are future work. No Mac/Gemini/Claude integration was tested.
+
+
+## 2026-12-17 — Read-only visual batch validation before import
+
+**Decision:** Require a read-only dry-run validator before any generated visual can be imported into an episode. It must validate request/manifest IDs against the current episode, beat/shot mapping, full asset coverage, safe relative paths, file existence, size, SHA-256 and decodable media metadata. The validator must not edit `episode.json` or copy files.
+
+**Reason:** Fail closed on missing, mismatched, corrupted or path-traversal assets and preserve approved episode state.
+
+**Status:** Validator and regression tests authored. **Test edilmedi** in this environment. Automatic importer and end-to-end transfer remain pending.
