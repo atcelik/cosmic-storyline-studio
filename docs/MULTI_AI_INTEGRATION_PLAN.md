@@ -43,27 +43,50 @@ Add a controlled multi-AI production coordination layer without replacing the ex
 - The routine production pipeline must not depend on ChatGPT availability or usage limits.
 - The owner retains final approval and publishing authority.
 
-## Shared asset handoff contract
+## Confirmed reference channels and their contribution
 
-Proposed episode-local handoff:
+The owner has confirmed these three references:
 
-```
-episodes/epNN/assets/incoming/
-episodes/epNN/assets/approved/
-episodes/epNN/assets/rejected/
-episodes/epNN/assets/used/
-```
+1. **Xverse Studios** — https://www.youtube.com/@xverse.studios
+   - Contribution: the closest genre and format reference for Cosmic Storyline: cinematic science/space documentaries organized around a strong central question.
+   - Borrow as principles: cinematic scale, curiosity-led titles and openings, visualizing engineering/science, and making discoveries feel like a journey.
+   - Do not copy its scripts, thumbnails, shot sequences, branding or distinctive creative expression.
 
-A batch may contain 1–5 requested images and must include:
-- `manifest.json`: episode ID, batch ID, style version, generator, expected count, per-image ID, shot ID, source class, filename, aspect ratio and validation status.
-- `generation_prompts.md`: exact prompt used for each image.
-- `batch_report.md`: count, omissions, known defects and review notes.
+2. **Barış Özcan** — https://www.youtube.com/@Bar%C4%B1%C5%9F%C3%96zcan
+   - Contribution: story architecture and meaning-making.
+   - Borrow as principles: begin with an intriguing question or ordinary detail, connect facts through a coherent narrative, use accessible analogies, and create a memorable realization/payoff.
+   - The creator explicitly states that his voice, image, writing style and personality are not licensed for AI cloning or imitation. Do not imitate his voice, likeness, persona, or distinctive writing style. Learn only general storytelling principles.
 
-The importer must reject missing files, duplicate IDs, path traversal, invalid formats, manifest mismatches and unassigned shot IDs. It must never silently overwrite an approved asset. Revisions preserve the previous asset and record the replacement.
+3. **Bebar Bilim** — https://www.youtube.com/@bebarbilim
+   - Contribution: scientific explanation, research discipline and educational clarity.
+   - Borrow as principles: explain complex concepts accessibly, connect experiments and scientific history to the question, distinguish evidence from speculation, and provide detailed bibliographies/source trails.
+   - Its public channel and website emphasize science-based content, research and bibliographies. These are process principles, not a template to copy.
+
+### Unified Cosmic Storyline synthesis
+
+The channels are not three competing styles. Their complementary strengths become one original identity:
+
+- **Xverse:** cinematic documentary execution and visual scale.
+- **Barış Özcan:** narrative curiosity, human meaning and memorable conceptual connections.
+- **Bebar Bilim:** scientific depth, explanatory clarity and transparent sourcing.
+
+Cosmic Storyline's own identity remains an English-language global space documentary brand, with NASA/ESA/ESO/JAXA archival material and scientifically grounded 3D/CGI as primary visual foundations. Cinematic AI imagery is a controlled supporting tool, not a replacement for authentic evidence.
+
+### Initial Style DNA — draft for owner review
+
+- Opening: pose one compelling, specific question; establish stakes quickly; avoid generic hype.
+- Story: build a causal journey with escalating discoveries, not a disconnected list of facts.
+- Explanation: introduce a clear everyday analogy when scale or abstraction makes a concept difficult; state where the analogy breaks.
+- Visuals: full-screen cinematic compositions, purposeful camera movement, strong scale cues and varied shot progression; use scientific diagrams/labels only when their geometry and data are verified.
+- Evidence: source factual claims, preserve uncertainty, separate established findings from hypotheses and speculation, and maintain a bibliography.
+- Emotion: wonder should emerge from the real discovery and its implications, not fabricated drama.
+- Originality: synthesize high-level craft principles; never reproduce a reference creator's signature voice, persona, exact wording, thumbnail design or shot-by-shot structure.
+
+This Style DNA is a working draft. It must be validated against the previously performed detailed channel analysis if that artifact is recovered, then versioned before becoming a binding production standard.
 
 ## Shared visual identity
 
-The single Cosmic Storyline visual identity will combine the verified strengths of the three previously analysed reference channels. Their names and source analysis have not yet been recovered from the accessible project files or conversation/library search. Do not invent channel names or substitute a fresh analysis without first recovering or confirming the references.
+The single Cosmic Storyline visual identity combines the three confirmed reference channels as described above. The earlier detailed analysis artifact has not yet been located in the accessible project files or Library search; the current synthesis is based on the channels' public descriptions and accessible video examples, not a claim that the old analysis document was recovered.
 
 The style system should separately define:
 - story and emotional pacing;
@@ -77,7 +100,7 @@ Style changes must identify their scope (current shot, current episode, or futur
 
 ## Implementation sequence
 
-1. Confirm the three reference-channel source analyses and consolidate one Style DNA.
+1. Confirm the three reference-channel source analyses and consolidate one Style DNA. **Channel identities are now confirmed; the prior detailed analysis file still needs locating.**
 2. Audit existing episode/asset schemas and validator extension points.
 3. Define JSON schemas for batch manifests and style configuration.
 4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes.
@@ -93,6 +116,7 @@ The Mac-local `AGENTS.md` and `docs/MAC_LOCAL.md` allow disclosed `AI_GENERATED`
 ## Verification status
 
 - Repository files and open PR metadata were inspected through the connected GitHub integration.
+- The three reference channel URLs were supplied by the owner and their public channel descriptions/content were checked.
 - No Mac runtime, Gemini account, Claude account, local folder or external model connection was accessed.
 - No tests have been run in this environment.
 - No images, episodes, credentials or production settings were changed.
