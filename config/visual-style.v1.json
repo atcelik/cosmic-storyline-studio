@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "identity": {
+    "name": "Cosmic Storyline",
+    "version": "1.0.0",
+    "language": "en",
+    "description": "An original English-language space documentary identity combining cinematic scale, curiosity-led narrative, scientific depth, accessible explanation and transparent evidence handling."
+  },
+  "creative_principles": [
+    "Make the viewer curious first, help them understand next, and leave them with a meaningful realization.",
+    "Build a causal journey with escalating discoveries rather than disconnected facts.",
+    "Let wonder emerge from real science; do not fabricate drama or certainty.",
+    "Use clear analogies for difficult concepts and state where each analogy stops being accurate.",
+    "Every visual must advance the story, clarify scale, reveal evidence or create a purposeful emotional beat."
+  ],
+  "visual_language": {
+    "composition": [
+      "Prefer full-frame cinematic compositions; avoid split-screen unless comparison is essential.",
+      "Create a readable subject hierarchy with deliberate foreground, midground and background.",
+      "Use silhouettes, negative space and scale references to make astronomical subjects legible.",
+      "Keep important scientific features inside safe framing and preserve room for intentional camera movement."
+    ],
+    "lighting": [
+      "Use physically plausible illumination and consistent light direction within a scene.",
+      "Use controlled highlights and preserve shadow detail; avoid clipped glowing surfaces.",
+      "Use atmospheric or volumetric light only when physically and narratively justified."
+    ],
+    "depth_and_scale": [
+      "Establish scale through credible spatial references, perspective and environmental context.",
+      "Use depth layers and atmospheric perspective where appropriate, without inventing physical structures.",
+      "Maintain plausible relative scale whenever objects are shown in the same scientific frame."
+    ],
+    "camera": [
+      "Choose establishing shots, fly-throughs, orbits, close-ups and reveals to serve the narrative beat.",
+      "Make camera movement purposeful and motivated by the subject or discovery.",
+      "Keep framing, lens feel and movement coherent across shots in the same continuity group."
+    ],
+    "continuity": [
+      "Preserve object identity, geometry, surface features, colour, lighting direction and scale across connected shots.",
+      "Reuse approved visual references when a subject recurs; do not redesign it between shots without an explicit story reason.",
+      "Keep transitions and visual progression consistent with the approved storyboard."
+    ],
+    "quality_bar": [
+      "Aim for high-end cinematic, photorealistic rendering when the scene is intended to appear photographic.",
+      "Avoid plastic, toy-like, painterly or low-detail appearance where photographic realism is required.",
+      "A high resolution does not compensate for weak composition, implausible lighting, poor physics or inconsistent design.",
+      "Deliver only assets that are cleanly framed, artifact-checked and usable in the planned edit."
+    ],
+    "palette_guidance": [
+      "Use restrained, science-documentary colour grading; avoid arbitrary neon or oversaturated effects.",
+      "Let the astronomical subject and its real physical properties guide colour choices.",
+      "Maintain colour continuity across shots in a sequence."
+    ]
+  },
+  "scientific_integrity": [
+    "Do not invent planetary features, spacecraft hardware, orbital geometry, numerical labels or observed details.",
+    "Separate direct observations, processed data, scientific simulations, artist concepts and generated reconstructions.",
+    "Do not treat generated image details as scientific evidence.",
+    "Numeric, geometric, orbital and comparative diagrams must be generated from verified structured data.",
+    "If a requested depiction is scientifically uncertain, preserve the uncertainty in the brief and do not render speculation as fact."
+  ],
+  "prohibited": [
+    "Imitating a reference creator's voice, likeness, persona, signature phrasing, thumbnail design or shot-by-shot expression.",
+    "Presenting generated imagery as archival photography or direct observation.",
+    "Adding AI-specific labels, badges or watermarks to the video.",
+    "Adding invented text, logos, spacecraft markings, scientific readouts or numerical data.",
+    "Using visual spectacle that contradicts the approved scientific constraints."
+  ],
+  "on_screen_label_policy": "No AI-specific labels, badges or watermarks. Use neutral context labels only when the scene requires them.",
+  "visual_method_policy": "Choose the visual method per shot. No fixed percentage or quota for generated visuals."
+}
