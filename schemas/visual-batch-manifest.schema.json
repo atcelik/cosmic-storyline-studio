@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cosmic-storyline.local/schemas/visual-batch-manifest.schema.json",
+  "title": "Cosmic Storyline Visual Batch Manifest",
+  "description": "Gemini's machine-readable receipt for every requested visual asset, including failures and omissions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "batch_id", "episode_id", "producer", "status", "assets"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "batch_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,63}$" },
+    "episode_id": { "type": "string", "pattern": "^ep[0-9]{2,4}$" },
+    "request_file": { "type": "string" },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent"],
+      "properties": {
+        "agent": { "const": "gemini" },
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "run_id": { "type": "string" }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["complete", "partial", "failed"] },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["asset_id", "shot_id", "status"],
+        "properties": {
+          "asset_id": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{2,63}$" },
+          "shot_id": { "type": "string", "pattern": "^S[0-9]{3,4}$" },
+          "status": { "enum": ["generated", "failed", "skipped"] },
+          "file": { "type": "string", "pattern": "^(assets/generated|bundle)/[A-Za-z0-9_./-]+$" },
+          "media_type": { "enum": ["image/png", "image/jpeg", "image/webp", "video/mp4", "video/webm", "video/quicktime"] },
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 },
+          "duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
+          "byte_size": { "type": "integer", "minimum": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+          "source_class": { "const": "GENERATED_VISUAL" },
+          "prompt_used": { "type": "string" },
+          "negative_prompt_used": { "type": "string" },
+          "generation_notes": { "type": "string" },
+          "failure_reason": { "type": "string" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "generated" } }, "required": ["status"] },
+            "then": { "required": ["file", "media_type", "width", "height", "byte_size", "sha256", "source_class", "prompt_used"] }
+          },
+          {
+            "if": { "properties": { "status": { "enum": ["failed", "skipped"] } }, "required": ["status"] },
+            "then": { "required": ["failure_reason"] }
+          }
+        ]
+      }
+    },
+    "batch_notes": { "type": "string" }
+  }
+}
