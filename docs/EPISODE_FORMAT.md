@@ -39,7 +39,7 @@ Paths are relative to the episode folder (`episodes/epNN/`).
 ```
 (Real files are plain JSON: remove the `//` comments.)
 
-Rules: `source_class` ∈ REAL_PHOTO, REAL_VIDEO, PROCESSED_DATA, SCIENTIFIC_CGI, ARTIST_CONCEPT, OUR_CGI ·
+Rules: `source_class` ∈ REAL_PHOTO, REAL_VIDEO, PROCESSED_DATA, SCIENTIFIC_CGI, ARTIST_CONCEPT, OUR_CGI, GENERATED_VISUAL ·
 `camera.move` ∈ push_in, pull_out, pan_left, pan_right, hold · `transition_out.type` ∈ cut, crossfade, dip_black, dip_white,
 push_left, push_right, zoom_through (duration 0.2–1.5 s; the last shot's is ignored) · voice-over is optional (silent shots use `min_duration`) ·
 `claims` are required when the voice-over contains a number · `beats[].because` is required for every beat after the first.
