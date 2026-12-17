@@ -106,6 +106,8 @@ def validate_batch(episode_dir: Path, request_path: Path, manifest_path: Path):
         episode = _load(root / "episode.json")
     except ValueError as exc:
         return [str(exc)], warnings, {"accepted": 0, "failed": 0}
+    if not isinstance(request, dict) or not isinstance(manifest, dict) or not isinstance(episode, dict):
+        return ["request, manifest and episode.json must each contain a JSON object"], warnings, {"accepted": 0, "failed": 0}
 
     if request.get("schema_version") != "1.0.0":
         errors.append("request.schema_version must be 1.0.0")
@@ -136,6 +138,9 @@ def validate_batch(episode_dir: Path, request_path: Path, manifest_path: Path):
     beats = {b.get("id") for b in episode.get("beats", [])}
     req_by_id = {}
     for item in requested:
+        if not isinstance(item, dict):
+            errors.append("request.asset_requests entries must be objects")
+            continue
         aid = item.get("asset_id")
         if not aid:
             errors.append("request contains an asset without asset_id")
@@ -158,6 +163,9 @@ def validate_batch(episode_dir: Path, request_path: Path, manifest_path: Path):
     seen_files = set()
     accepted = failed = 0
     for item in returned:
+        if not isinstance(item, dict):
+            errors.append("manifest.assets entries must be objects")
+            continue
         aid = item.get("asset_id")
         if not aid:
             errors.append("manifest contains an asset without asset_id")
@@ -206,6 +214,9 @@ def validate_batch(episode_dir: Path, request_path: Path, manifest_path: Path):
             warnings.append(f"{aid}: {warning}")
         if actual_mime and actual_mime != item.get("media_type"):
             errors.append(f"{aid}: media_type mismatch (manifest {item.get('media_type')}, actual {actual_mime})")
+        extension_mime = mimetypes.guess_type(path.name)[0]
+        if extension_mime and extension_mime != item.get("media_type"):
+            errors.append(f"{aid}: file extension does not match media_type ({extension_mime} vs {item.get('media_type')})")
         if width is not None and width != item.get("width"):
             errors.append(f"{aid}: width mismatch (manifest {item.get('width')}, actual {width})")
         if height is not None and height != item.get("height"):
