@@ -97,6 +97,22 @@ def _inspect_media(path: Path, declared_mime: str):
     return None, None, None, None, f"unsupported declared media type: {declared_mime}"
 
 
+ALLOWED_VIDEO_CODECS = {"h264", "hevc", "vp9", "av1"}
+
+
+def _video_codec(path: Path):
+    """Codec name from ffprobe (the container's real stream, not the file name). None if it cannot be read."""
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        return None
+    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name",
+                        "-of", "json", str(path)], capture_output=True, text=True, timeout=30)
+    try:
+        return json.loads(r.stdout)["streams"][0]["codec_name"]
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+
+
 def validate_batch(episode_dir: Path, request_path: Path, manifest_path: Path):
     errors, warnings = [], []
     root = episode_dir.resolve()
@@ -210,6 +226,10 @@ def validate_batch(episode_dir: Path, request_path: Path, manifest_path: Path):
         if str(item.get("sha256", "")).lower() != actual_hash:
             errors.append(f"{aid}: SHA-256 mismatch")
         actual_mime, width, height, duration, warning = _inspect_media(path, item.get("media_type", ""))
+        if str(item.get("media_type", "")).startswith("video/"):
+            codec = _video_codec(path)
+            if codec and codec not in ALLOWED_VIDEO_CODECS:
+                errors.append(f"{aid}: video codec {codec} is not allowed (use one of {sorted(ALLOWED_VIDEO_CODECS)})")
         if warning:
             warnings.append(f"{aid}: {warning}")
         if actual_mime and actual_mime != item.get("media_type"):
