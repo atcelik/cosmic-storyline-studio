@@ -65,12 +65,12 @@
 - Status: see `docs/MAC_LOCAL.md` (tested in a Linux sandbox; nothing run on macOS yet).
 - 2026-12-13 (later): owner declined the fast distilled Wan 2.2 build; AI video stays as it was (opt-in ComfyUI workflow).
 
-## 2026-12-13 — script skill (owner request)
+## 2026-12-13 — script skill (historical; superseded on 2026-12-17)
 - Owner asked for his own Claude skill that writes the English documentary scripts. Added `skills/belgesel-senaryo/`
   (`SKILL.md` + `check_script.py`), built from the research doc "Belgesel senaryo skill'i için araştırma".
 - Owner rules it follows: one big question and one journey per video; an everyday comparison for every big number;
   1,200–1,400 words for ~11 min; a short pause after big facts; English, short sentences, "we", no hype, honest
-  "we don't know yet"; AI images at most 35 %; no subscribe call unless he asks for that video.
+  "we don't know yet"; the former 35% AI-image cap (superseded on 2026-12-17); no subscribe call unless he asks for that video.
 - Owner rule: nothing is placed next to claims in the script. Sources are listed only in the `SOURCES:` block at the end,
   which now reaches the video description (`episode.sources` → `meta.py`). This supersedes per-shot `claims[]` for
   episodes planned from a script; the validator no longer warns about numbers without claims when `sources` exists.
@@ -79,13 +79,13 @@
   CHATGPT_HANDOFF stay superseded by the 2026-11-22 slow-pace decision.
 - Sample: `examples/titan_senaryo.txt` (Titan's methane rain), written with the skill; checker PASS, plans to 109 shots, ~10.7 min.
 
-## 2026-12-14 — script skill: two styles (owner choice "İki tarz")
+## 2026-12-14 — script skill: two styles (historical; superseded on 2026-12-17)
 - The default style stays as it was (Xverse base + Bebar Bilim concreteness, 1,200–1,400 words).
-- Second style, only when the owner says "Barış Özcan tarzı": `skills/belgesel-senaryo/references/baris-ozcan.md`
-  (his spec: art + design + science, five phases, 750–1,500 words, long sentence + short punch, 4–7 s shots, output
-  senaryo.txt + plan.md). The two are never mixed. `check_script.py --style baris` checks it; `--timeline` prints
+- Former separate creator-style mode (removed on 2026-12-17): `skills/belgesel-senaryo/references/baris-ozcan.md`
+  (the former separate specification: art + design + science, five phases, 750–1,500 words, long sentence + short punch, 4–7 s shots, output
+  senaryo.txt + plan.md). The separate mode and `--style baris` option have been removed; `--timeline` prints
   shot time codes for either style.
-- Rules for both: English narration (Turkish only on request), AI images ≤ 35 %, no subscribe call unless asked,
+- Former shared rules: English narration (Turkish only on request), the former AI-image cap (removed on 2026-12-17), no subscribe call unless asked,
   sources only in SOURCES, no film clips (copyright).
 - Adapted in the Barış Özcan file: no presenter or studio (pipeline visuals instead), no invented personal stories;
   music per phase, music cuts at pauses, SFX and stamp animations are planned in plan.md only.
