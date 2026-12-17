@@ -90,3 +90,12 @@
 - Adapted in the Barış Özcan file: no presenter or studio (pipeline visuals instead), no invented personal stories;
   music per phase, music cuts at pauses, SFX and stamp animations are planned in plan.md only.
 - (An earlier commit made Barış Özcan the only style without the owner asking; it was reverted the same morning.)
+
+
+## 2026-12-17 — unified documentary writing identity supersedes two-style mode
+- The owner approved one Cosmic Storyline creative identity combining curiosity-led narrative and emotional payoff, scientific depth and clarity, and cinematic visual storytelling.
+- This supersedes the 2026-12-14 two-style decision. There is no default/Barış Özcan switch, no `--style baris` mode and no separate creator-style reference document. Every long documentary and Short uses the same original Cosmic Storyline identity.
+- High-level craft principles from the three reference channels may inform the combined identity, but no creator's voice, likeness, persona, signature wording, thumbnails or shot-by-shot expression may be imitated.
+- There is no fixed AI/generated-visual percentage or quota. Choose each shot's visual method according to story, evidence, scientific integrity, visual quality, rights and practical availability.
+- `[AI:]` / `[AI-VIDEO:]` are internal production instructions only. No AI-specific visible label, badge or watermark is added to the video. Generated reconstructions must not be presented as archival photographs or direct observations.
+- Keep `[PAUSE]`, `[TEXT]`, `SOURCES:` propagation, timeline output, Shorts support and the Big Dipper sample intact.
