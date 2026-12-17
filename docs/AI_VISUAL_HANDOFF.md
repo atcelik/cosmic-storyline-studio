@@ -127,4 +127,4 @@ Import safeguards:
 
 The importer requires `jsonschema` (added to the Mac and server setup dependencies) and Pillow (already used by the project).
 
-Verification at this checkpoint: importer and regression tests are authored. **Test edilmedi** in this session; no Mac runtime was available, and the connected Desktop Commander machine is Linux rather than the owner's Mac. Do not treat the importer as production-ready until the tests and a sample import are executed on the Mac.
+Verification at this checkpoint: targeted Linux tests on the connected `ai-studio-server` passed (**13 passed** across `tests/test_visual_batch.py` and `tests/test_visual_batch_import.py`). **Mac runtime test edilmedi**; the connected machine is Linux, not the owner's Mac. Do not treat the importer as production-ready until the tests and a sample dry-run are executed on the Mac.
