@@ -1,6 +1,6 @@
 # Cosmic Storyline Multi-AI Integration Plan
 
-Status: discovery baseline; implementation not yet started.
+Status: owner-approved creative direction; documentation and implementation alignment in progress.
 Base branch: `mac-local`
 Working branch: `multi-ai-foundation`
 
@@ -12,8 +12,8 @@ Add a controlled multi-AI production coordination layer without replacing the ex
 
 - The current Mac-local workflow is documented in `docs/MAC_LOCAL.md`.
 - The production entry point is `python studio.py all epNN --script senaryo.txt`.
-- Existing source classes include real archive media, scientific visualizations, original CGI and `AI_GENERATED`.
-- The Mac-local `AGENTS.md` allows AI imagery/video only under `AI_GENERATED`, with disclosure and a 35% validator warning. Real NASA/ESA/ESO/JAXA media remains the first choice.
+- Existing source classes include real archive media, scientific visualizations and original CGI; generated illustrative media is tracked internally as `GENERATED_VISUAL`.
+- The owner has removed any fixed generated-visual quota and does not want AI-specific labels shown in the video. Generated visual provenance remains internal as `GENERATED_VISUAL`; no generated visual may be represented as archival evidence.
 - The existing project requires source-backed factual claims, per-asset credit verification, owner approval gates and no automatic publication.
 - The Mac-local branch is newer than `ep02-scaffold` for the local studio workflow and is the base for this integration branch.
 
@@ -35,7 +35,7 @@ Add a controlled multi-AI production coordination layer without replacing the ex
 - Generate image batches of up to five assets, not forced batches of exactly five.
 - Preserve shot IDs and the approved shared visual identity.
 - Supply a manifest, prompts and batch report with each package.
-- AI-generated imagery must use the existing `AI_GENERATED` class, be disclosed, and remain subject to the existing share limit and source-first policy.
+- Generated illustrative imagery/video is tracked internally as `GENERATED_VISUAL`; there is no fixed percentage or quota. Select the method per shot based on story, scientific integrity and visual quality.
 - Scientific diagrams with numeric/geometric meaning must be generated from verified structured data, not treated as factual merely because an image model rendered them.
 
 ### ChatGPT — architecture, scientific review and quality oversight
@@ -72,7 +72,7 @@ The channels are not three competing styles. Their complementary strengths becom
 
 Cosmic Storyline's own identity remains an English-language global space documentary brand, with NASA/ESA/ESO/JAXA archival material and scientifically grounded 3D/CGI as primary visual foundations. Cinematic AI imagery is a controlled supporting tool, not a replacement for authentic evidence.
 
-### Initial Style DNA — draft for owner review
+### Owner-approved Style DNA (2026-12-17)
 
 - Opening: pose one compelling, specific question; establish stakes quickly; avoid generic hype.
 - Story: build a causal journey with escalating discoveries, not a disconnected list of facts.
@@ -82,11 +82,11 @@ Cosmic Storyline's own identity remains an English-language global space documen
 - Emotion: wonder should emerge from the real discovery and its implications, not fabricated drama.
 - Originality: synthesize high-level craft principles; never reproduce a reference creator's signature voice, persona, exact wording, thumbnail design or shot-by-shot structure.
 
-This Style DNA is a working draft. It must be validated against the previously performed detailed channel analysis if that artifact is recovered, then versioned before becoming a binding production standard.
+The owner approved this unified direction on 2026-12-17. The earlier detailed channel-analysis artifact has not been recovered; this approved synthesis is based on the confirmed references and the owner's explicit feedback. It is now the creative baseline for implementation.
 
 ## Shared visual identity
 
-The single Cosmic Storyline visual identity combines the three confirmed reference channels as described above. The earlier detailed analysis artifact has not yet been located in the accessible project files or Library search; the current synthesis is based on the channels' public descriptions and accessible video examples, not a claim that the old analysis document was recovered.
+The single Cosmic Storyline visual identity combines the three confirmed reference channels as described above. The earlier detailed analysis artifact has not yet been located; this does not block implementation of the owner-approved creative direction.
 
 The style system should separately define:
 - story and emotional pacing;
@@ -111,7 +111,7 @@ Style changes must identify their scope (current shot, current episode, or futur
 
 ## Known documentation inconsistency to resolve
 
-The Mac-local `AGENTS.md` and `docs/MAC_LOCAL.md` allow disclosed `AI_GENERATED` assets, while the older `docs/VISUAL_STANDARD.md` still says generative-AI images are never allowed and does not list `AI_GENERATED` in its source-class table. Before implementation, align the visual standard with the later owner decision and existing validator behavior. Do not change the underlying scientific-integrity or source-first rules.
+Older files and an open script-skill PR still contain an AI-specific label and a 35% cap. The owner decision on 2026-12-17 supersedes those limits. Align the production code, script checker and all affected documentation on `GENERATED_VISUAL` as internal provenance only, with no fixed quota and no AI-specific on-screen label. Preserve source verification and scientific integrity.
 
 ## Verification status
 
