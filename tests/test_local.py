@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "local"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import comfy, image_gen, planner, scenes, textures  # noqa: E402
+import comfy, image_gen, planner, scenes, textures, common  # noqa: E402
 from depth_video import depth_heuristic, render  # noqa: E402
 
 SCRIPT = (ROOT / "examples" / "ornek_senaryo.txt").read_text()
@@ -41,6 +41,19 @@ def test_plan_structure_and_tags():
 def test_plan_without_ai_uses_no_ai():
     ep = planner.plan(SCRIPT.replace("[AI:", "[NASA:"), "t", {"image": {"backend": "none"}})
     assert not any(x["visual"].get("gen", {}).get("kind", "").startswith("ai") for x in ep["shots"])
+
+
+def test_generated_visuals_have_internal_provenance_and_no_fixed_quota():
+    ep = planner.plan(SCRIPT, "t", {"image": {"backend": "mflux"}})
+    generated = [x for x in ep["shots"] if x["visual"].get("gen", {}).get("kind", "").startswith("ai")]
+    assert generated
+    assert all(x["visual"]["source_class"] == "GENERATED_VISUAL" for x in generated)
+    cfg = common.load_config()
+    assert "max_ai_share" not in cfg["retention"]
+    assert "GENERATED_VISUAL" in common.SOURCE_CLASSES
+    assert "GENERATED_VISUAL" in common.SELF_MADE
+    assert "GENERATED_VISUAL" not in cfg["label_classes"]
+    assert "GENERATED_VISUAL" not in cfg["labels"]
 
 
 PAUSE_TEXT = """TITLE: Light from the past
