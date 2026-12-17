@@ -100,9 +100,9 @@ Style changes must identify their scope (current shot, current episode, or futur
 
 ## Implementation sequence
 
-1. Confirm the three reference-channel source analyses and consolidate one Style DNA. **Channel identities are now confirmed; the prior detailed analysis file still needs locating.**
-2. Audit existing episode/asset schemas and validator extension points.
-3. Define JSON schemas for batch manifests and style configuration.
+1. Confirm the three reference-channel source analyses and consolidate one Style DNA. **DONE:** the owner-approved unified Style DNA is recorded above; the earlier detailed analysis file is still not located.
+2. Audit existing episode/asset schemas and validator extension points. **PARTIAL:** source-class and quota extension points were inspected and the generated-visual source contract was aligned; full manifest/batch schema audit remains.
+3. Define JSON schemas for batch manifests and style configuration. **NEXT:** not implemented.
 4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes.
 5. Add a task/approval queue and AI role contracts.
 6. Integrate the Claude/Gemini handoff with explicit human checkpoints.
@@ -120,3 +120,11 @@ Older files and an open script-skill PR still contain an AI-specific label and a
 - No Mac runtime, Gemini account, Claude account, local folder or external model connection was accessed.
 - No tests have been run in this environment.
 - No images, episodes, credentials or production settings were changed.
+
+
+## 2026-12-17 implementation checkpoint
+
+- On `multi-ai-foundation`, aligned `AGENTS.md`, `docs/MAC_LOCAL.md`, `docs/EPISODE_FORMAT.md`, `docs/VISUAL_STANDARD.md`, `docs/DECISIONS.md`, `config.json`, `scripts/common.py`, `scripts/validate.py`, `scripts/meta.py` and `local/planner.py` with the owner-approved rule: no fixed generated-visual quota, no AI-specific visible label, internal provenance class `GENERATED_VISUAL`.
+- Existing CGI warning (`max_cgi_share`) remains unchanged; it is a separate pre-existing project rule and was not part of the owner's generated-visual quota decision.
+- Open PR #2 (`script-skill`) still contains a 35% AI-image limit and a separate Barış Özcan style mode. It is not aligned with the 2026-12-17 owner-approved unified style and must be reconciled before it can be merged. Its pause/text/source-propagation work and Big Dipper sample are existing work and must be preserved.
+- This checkpoint is documentation/code alignment only. Runtime tests and Mac validation have not been run.
