@@ -97,3 +97,34 @@ The importer is not implemented yet. When implemented, it must verify:
 - No Gemini or Claude account connection, shared folder or automated transfer has been verified.
 - No importer, task queue or end-to-end test exists yet.
 - No Mac runtime tests were run as part of this change.
+
+
+## Safe importer (added on 2026-12-17)
+
+The importer reuses the dry-run validator and additionally validates the request, manifest and referenced style configuration against the checked-in JSON Schemas. It checks that the request's visual identity matches the approved style config.
+
+Dry-run (default; no files are copied and `episode.json` is not changed):
+
+```bash
+python scripts/import_visual_batch.py episodes/epNN request.json manifest.json
+```
+
+Apply only after reviewing the dry-run report:
+
+```bash
+python scripts/import_visual_batch.py episodes/epNN request.json manifest.json --apply
+```
+
+Import safeguards:
+- A batch must pass schema validation, ID/beat/shot checks, file integrity and media inspection before any write.
+- Generated assets are copied to `assets/generated/{shot_id}__{asset_id}.{ext}`.
+- Existing visual files are never replaced. Existing destination files are reused only when their SHA-256 matches.
+- Multiple generated assets for the same shot are rejected because `episode.json` has one active `visual.file` slot per shot; choose one explicitly before retrying.
+- File staging and episode JSON replacement are atomic where the filesystem supports atomic rename. If a copy or mapping step fails, newly created files are removed and `episode.json` remains unchanged.
+- Concurrent edits to `episode.json`, request or manifest during validation/import are rejected.
+- Video imports require `ffprobe` so dimensions and duration can be verified; if it is unavailable, import is blocked.
+- The importer never changes narration, claims, camera instructions, owner approval state, publication state or upload settings.
+
+The importer requires `jsonschema` (added to the Mac and server setup dependencies) and Pillow (already used by the project).
+
+Verification at this checkpoint: importer and regression tests are authored. **Test edilmedi** in this session; no Mac runtime was available, and the connected Desktop Commander machine is Linux rather than the owner's Mac. Do not treat the importer as production-ready until the tests and a sample import are executed on the Mac.
