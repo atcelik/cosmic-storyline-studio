@@ -603,3 +603,48 @@ def test_piper_voice_download_falls_back_to_release(tmp_path, monkeypatch):
             tts.fetch_voice("tr_TR-dfki-medium")
     finally:
         srv.shutdown()
+
+
+def test_file_tag_rejects_retired_ai_class():
+    txt = "# A\nA generated file line here. [FILE: assets/gen.png, AI_GENERATED]\n"
+    import pytest
+    with pytest.raises(ValueError, match="AI_GENERATED is retired"):
+        planner.plan(txt, "t", {"image": {"backend": "none"}})
+
+
+def test_file_tag_rejects_unknown_class_without_fallback():
+    txt = "# A\nA photo line here. [FILE: assets/x.png, SOMETHING_ELSE]\n"
+    import pytest
+    with pytest.raises(ValueError, match="unknown source class"):
+        planner.plan(txt, "t", {"image": {"backend": "none"}})
+
+
+def test_file_tag_default_class_still_works():
+    txt = "# A\nA photo line here. [FILE: assets/x.png]\n"
+    s = planner.plan(txt, "t", {"image": {"backend": "none"}})["shots"][0]
+    assert s["visual"]["source_class"] == "REAL_PHOTO"
+
+
+def test_studio_clear_bundle_keeps_gemini_intake(tmp_path):
+    import studio
+    b = tmp_path / "bundle"
+    (b / "gemini" / "batch1").mkdir(parents=True)
+    (b / "gemini" / "batch1" / "x.png").write_bytes(b"x")
+    (b / "nasa").mkdir()
+    (b / "nasa" / "y.jpg").write_bytes(b"y")
+    (b / "report.json").write_text("{}")
+    studio.clear_nasa_bundle(tmp_path)
+    assert (b / "gemini" / "batch1" / "x.png").exists()
+    assert not (b / "nasa").exists() and not (b / "report.json").exists()
+
+
+def test_imported_visual_is_recognised_as_imported():
+    import studio
+    assert studio.is_imported({"provenance": {"origin": "gemini-import"}})
+    assert not studio.is_imported({"search_query": "saturn"})
+
+
+def test_card_source_text_has_no_ai_wording_and_no_empty_separator():
+    import render
+    assert "AI" not in " ".join(render.SOURCE_WORD.values())
+    assert "GENERATED_VISUAL" in render.SOURCE_WORD

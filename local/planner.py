@@ -279,8 +279,11 @@ def plan(text, ep_id, studio, cfg_tts=None):
                     f, _, cls = (x.strip() for x in arg.partition(","))
                     f = f if f.startswith("assets/") else f"assets/{f}"
                     vid = f.lower().endswith((".mp4", ".mov", ".m4v"))
-                    cls = cls.upper() if cls.upper() in ("REAL_PHOTO", "REAL_VIDEO", "PROCESSED_DATA", "SCIENTIFIC_CGI",
-                                                         "ARTIST_CONCEPT", "OUR_CGI", "GENERATED_VISUAL") else ("REAL_VIDEO" if vid else "REAL_PHOTO")
+                    known = ("REAL_PHOTO", "REAL_VIDEO", "PROCESSED_DATA", "SCIENTIFIC_CGI", "ARTIST_CONCEPT", "OUR_CGI", "GENERATED_VISUAL")
+                    if cls and cls.upper() not in known:      # no silent fallback: a generated file must not become a photo
+                        raise ValueError(f"[FILE: {f}] unknown source class '{cls}'; use one of {', '.join(known)} "
+                                         "(AI_GENERATED is retired: generated visuals are GENERATED_VISUAL)")
+                    cls = cls.upper() or ("REAL_VIDEO" if vid else "REAL_PHOTO")
                     shot["visual"] = {"type": "video" if vid else "still", "file": f, "source_class": cls,
                                       "credit": "FILL IN: credit" if cls not in ("OUR_CGI", "GENERATED_VISUAL") else "Our own material",
                                       "source_url": "FILL IN: source page", "credit_verified": False}

@@ -235,6 +235,25 @@ def make(a):
             say(f"Not: {len(unv)} NASA görselinin lisansı henüz elle kontrol edilmedi (scripts/mark_verified.py).")
 
 
+def is_imported(visual):
+    """True for a file brought in by scripts/import_visual_batch.py (provenance origin gemini-import)."""
+    return (visual.get("provenance") or {}).get("origin") == "gemini-import"
+
+
+def clear_nasa_bundle(ep_dir):
+    """Empty ep/bundle except bundle/gemini (the Gemini intake folder, which a NASA search must never delete)."""
+    root = ep_dir / "bundle"
+    if not root.exists():
+        return
+    for child in root.iterdir():
+        if child.name == "gemini":
+            continue
+        if child.is_dir() and not child.is_symlink():
+            shutil.rmtree(child, ignore_errors=True)
+        else:
+            child.unlink(missing_ok=True)
+
+
 def visuals(ep_dir, st, cfg, a):
     ep_json = ep_dir / "episode.json"
     ep = load_json(ep_json)
@@ -250,13 +269,13 @@ def visuals(ep_dir, st, cfg, a):
     min_ok = int(cfg["assets"]["still_min_width_error"])
     for s in ep["shots"]:                     # earlier runs may have wired a picture that is too small: search again
         v = s["visual"]
-        if v.get("search_query") and v.get("file") and not v.get("credit_verified") and _too_small(ep_dir / v["file"], min_ok):
+        if v.get("search_query") and v.get("file") and not v.get("credit_verified") and not is_imported(v) and _too_small(ep_dir / v["file"], min_ok):
             say(f"  {s['id']}: önceki NASA görseli çok küçük, yeniden aranıyor")
             v.pop("file", None); v["type"] = "video" if v.get("source_class") == "REAL_VIDEO" else "still"
     save_json(ep_json, ep)
     if nasa.get("search", True) and any(s["visual"].get("search_query") and not s["visual"].get("file") for s in ep["shots"]):
         say(f"\n== NASA görsel araması (images.nasa.gov, çekim başına {int(nasa.get('candidates', 4))} aday)")
-        shutil.rmtree(ep_dir / "bundle", ignore_errors=True)    # never wire candidates left from an older search
+        clear_nasa_bundle(ep_dir)                                # never wire candidates from an older search; keeps bundle/gemini
         r = subprocess.run([PY, "scripts/get_assets.py", ep_dir, "--search", "--no-zip", "--top",
                             str(int(nasa.get("candidates", 4)))], cwd=ROOT)
         rep = ep_dir / "bundle" / "report.json"
@@ -285,7 +304,7 @@ def visuals(ep_dir, st, cfg, a):
             continue
         if ai_on:
             say(f"  {s['id']}: NASA'da bulunamadı -> AI görsel")
-            s["visual"] = {"type": "still", "source_class": "AI_GENERATED",
+            s["visual"] = {"type": "still", "source_class": "GENERATED_VISUAL",
                            "gen": {"kind": "ai", "prompt": v.get("search_query", "") + ", " + s["voiceover"], "seed": 7},
                            "replaced_search": v.get("search_query")}
         else:
@@ -309,7 +328,8 @@ def visuals(ep_dir, st, cfg, a):
     vid = st.get("ai_video", {})
     vid_left = int(vid.get("max_shots", 3))
     moves = ["push_in", "orbit_left", "pull_out", "orbit_right", "rise", "pan_right"]
-    ai_shots = [s for s in ep["shots"] if s["visual"].get("gen", {}).get("kind", "").startswith("ai")]
+    ai_shots = [s for s in ep["shots"] if s["visual"].get("gen", {}).get("kind", "").startswith("ai")
+                and not is_imported(s["visual"])]     # imported Gemini files are never regenerated
     if ai_shots:
         say(f"\n== AI görseller ({len(ai_shots)} çekim, arka uç: {icfg.get('backend')})")
     for i, s in enumerate(ai_shots):

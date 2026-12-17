@@ -322,7 +322,7 @@ def caption_overlay(text, W, H, fpath):
 
 
 SOURCE_WORD = {"REAL_PHOTO": "Photo", "REAL_VIDEO": "Footage", "PROCESSED_DATA": "Processed data",
-               "SCIENTIFIC_CGI": "Scientific visualization", "ARTIST_CONCEPT": "Artist's concept", "OUR_CGI": "Illustration", "AI_GENERATED": "AI image"}
+               "SCIENTIFIC_CGI": "Scientific visualization", "ARTIST_CONCEPT": "Artist's concept", "OUR_CGI": "Illustration", "GENERATED_VISUAL": "Illustration"}
 
 
 def card_overlay(card, shot, W, H, cfg):
@@ -348,7 +348,8 @@ def card_overlay(card, shot, W, H, cfg):
         d.text((x, yy), card["sub"], font=F("sub", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 24), fill=(225, 232, 242, 235))
         yy += round(34 * k)
     v = shot["visual"]
-    src = card.get("source") or f"{SOURCE_WORD.get(v['source_class'], '')} · {v.get('credit_short') or v.get('credit', '')}"
+    parts = [SOURCE_WORD.get(v["source_class"], ""), v.get("credit_short") or v.get("credit", "")]
+    src = card.get("source") or " · ".join(p for p in parts if p)      # never an empty separator or AI wording
     d.text((x, yy), src[:90], font=F("source", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 17), fill=(175, 185, 200, 210))
     return to_overlay(c)
 
