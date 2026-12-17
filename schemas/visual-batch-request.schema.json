@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cosmic-storyline.local/schemas/visual-batch-request.schema.json",
+  "title": "Cosmic Storyline Visual Batch Request",
+  "description": "A Claude-authored request for up to five generated visual assets. Shot IDs must already exist in the approved episode plan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "batch_id", "episode_id", "visual_identity", "requested_by", "asset_requests"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "batch_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,63}$" },
+    "episode_id": { "type": "string", "pattern": "^ep[0-9]{2,4}$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "requested_by": { "const": "claude" },
+    "visual_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "style_config"],
+      "properties": {
+        "name": { "const": "Cosmic Storyline" },
+        "version": { "type": "string", "minLength": 1 },
+        "style_config": { "type": "string", "minLength": 1, "description": "Repository-relative path to the approved style configuration." }
+      }
+    },
+    "episode_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "working_title": { "type": "string" },
+        "central_question": { "type": "string" },
+        "language": { "const": "en" },
+        "aspect_ratio": { "enum": ["16:9", "9:16", "1:1", "other"] },
+        "continuity_notes": { "type": "string" }
+      }
+    },
+    "asset_requests": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["asset_id", "shot_id", "beat_id", "asset_type", "visual_intent", "prompt"],
+        "properties": {
+          "asset_id": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{2,63}$" },
+          "shot_id": { "type": "string", "pattern": "^S[0-9]{3,4}$" },
+          "beat_id": { "type": "string", "pattern": "^B[0-9]{1,2}$" },
+          "asset_type": { "enum": ["image", "video"] },
+          "visual_intent": { "type": "string", "minLength": 10 },
+          "prompt": { "type": "string", "minLength": 20 },
+          "negative_prompt": { "type": "string" },
+          "aspect_ratio": { "enum": ["16:9", "9:16", "1:1", "4:3", "3:2", "other"] },
+          "continuity_group": { "type": "string" },
+          "continuity_reference_asset_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "camera_intent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "framing": { "enum": ["extreme_wide", "wide", "medium", "close_up", "macro", "top_down", "other"] },
+              "viewpoint": { "type": "string" },
+              "movement": { "enum": ["push_in", "pull_out", "pan_left", "pan_right", "orbit", "fly_through", "static", "other"] },
+              "composition_notes": { "type": "string" }
+            }
+          },
+          "scientific_constraints": { "type": "array", "items": { "type": "string" } },
+          "must_not_show": { "type": "array", "items": { "type": "string" } },
+          "target_duration_seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 30 },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required_manifest": { "const": true },
+        "include_prompt_record": { "const": true },
+        "include_sha256": { "const": true },
+        "preferred_package": { "enum": ["folder", "zip", "either"] }
+      }
+    }
+  }
+}
