@@ -29,8 +29,10 @@ script.txt ─► studio.py new ─► episode.json + plan.txt ─► studio.py 
 | `studio.example.json` | settings template (copy to `studio.json`) · `config.local.json` Mac fonts |
 
 ## Rules added for this path (owner request 2026-12-13)
-- AI images and AI video are allowed **only** as `source_class: AI_GENERATED`; `meta.py` discloses them in the
-  description; the validator warns above `retention.max_ai_share` (35 %). Real NASA imagery stays first choice.
+- Generated images and video may be used when they best serve a shot. There is no fixed percentage or quota.
+  Track provenance internally as `source_class: GENERATED_VISUAL`; do not show an AI-specific label or present an
+  illustrative reconstruction as an archival photograph. Choose real imagery, scientific CGI, original 3D or
+  generated visuals according to story needs, evidence and visual quality.
 - Image model licence must allow a monetised channel: the default FLUX.2 [klein] **4B** is Apache-2.0
   (the 9B is non-commercial; do not switch to it).
 - Planet textures: Solar System Scope (CC BY 4.0) credited automatically via `texture_credit`; your own NASA/USGS maps in
