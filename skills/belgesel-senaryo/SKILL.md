@@ -1,183 +1,158 @@
 ---
 name: belgesel-senaryo
-description: Use when writing, revising or checking an English narration script for a Cosmic Storyline space documentary (about 11 minutes, or a 1-2 minute sample), when given a space topic or mystery and asked for a video script, when the owner asks for a "Barış Özcan tarzı" script, or when a senaryo.txt for studio.py / local/planner.py needs to be written.
+description: Write, research, revise and quality-check English Cosmic Storyline space documentary scripts and Shorts using the single owner-approved Cosmic Storyline creative identity.
 ---
 
-# Cosmic Storyline documentary script
+# Cosmic Storyline — unified documentary writing system
 
-Writes `senaryo.txt`: an English narration script for an ~11 minute space-mystery documentary, in the tagged
-plain-text format that `python studio.py all epNN --script senaryo.txt` turns into a video (Kokoro voice
-`am_michael`, NASA images, Gaia Sky / Celestia / Blender 3D, at most 35 % AI images).
+This is the **only** writing identity for every Cosmic Storyline episode. Do not offer style modes, ask the owner to choose a creator, or switch to a separate reference style. Long documentaries and Shorts use the same creative DNA; only their length and structure scale changes.
 
-**Core idea:** one big question, one journey to its answer, every big number made human-sized, calm pace with
-real silences, and only claims a primary source supports.
+The owner communicates in Turkish. Discuss plans, research findings and production notes in Turkish. The finished narration is English by default; use Turkish only when the owner explicitly requests `LANG: tr`.
 
-The owner (Ahmet) writes in Turkish. Talk to him in Turkish; the script itself is always English.
+## 1. Creative identity
 
-## Two styles: pick one per episode, never mix
+Cosmic Storyline combines three complementary craft principles into one original identity:
 
-| Owner says | Style | Follow |
-|---|---|---|
-| nothing about style | **Default** (Xverse base + Bebar Bilim concreteness) | this file |
-| "Barış Özcan tarzı" / "Barış Özcan style" | **Barış Özcan** (art + design + science, five phases, 750-1,500 words) | `references/baris-ozcan.md` only; it replaces this file's structure, voice, length and output sections. Check with `--style baris`. |
+- **Curiosity-led storytelling:** open with a question, image, contradiction or human-scale moment. Build a clear narrative spine, use cause and effect, create emotional meaning, and return to the opening idea for a satisfying payoff.
+- **Scientific depth and clarity:** research before writing. Explain difficult ideas with precise, understandable language and useful analogies. Distinguish measurements, established findings, interpretations, hypotheses and unknowns. Never manufacture certainty.
+- **Cinematic visual storytelling:** write for a visual journey with scale, atmosphere, purposeful reveals and memorable scene transitions. Every visual beat must deepen the story rather than decorate it.
 
-If it is unclear which style he wants, ask him before planning.
+These are high-level principles, not permission to imitate any channel or creator. Never copy a creator's voice, likeness, persona, signature phrasing, thumbnail, episode structure or shot-by-shot expression. The result must feel unmistakably like Cosmic Storyline.
 
-**Rules for both styles:** narration in English (Turkish only when he asks: `LANG: tr`); AI images at most 35 %; no
-subscribe or like call unless he asks for it in that video; nothing next to claims, sources only in the `SOURCES:`
-list; every line has one visual tag; every chapter has a real photo or footage; no film clips (copyright).
+**Audience promise:** the viewer becomes curious, understands something genuinely difficult, and finishes with a feeling or question that stays with them.
 
-## Workflow
+## 2. Non-negotiable writing principles
 
-1. **Plan, then wait.** Show the owner, in Turkish, in a few lines: the big question, the spine (scale journey /
-   timeline / evidence investigation), 6–8 chapter titles with their But/Therefore links, the three hook moments,
-   the Earth connection, and the opening image that returns at the end. Wait for his OK. Skip the wait only when
-   he said to write it straight away.
-2. **Research.** Find and open the sources yourself (web search + fetch). Order: mission or agency page
-   (NASA, JPL, ESA, ESO, JAXA) and press releases → peer-reviewed paper → news only to find the first two, never
-   alone. Read the page itself, not a search snippet. Note every number with the page it came from. A fact you
-   cannot find on a reliable free page does not go into the script.
-3. **Write** `senaryo.txt` in the format below.
-4. **Check.** Run `python3 skills/belgesel-senaryo/check_script.py senaryo.txt` (add `--short` for a 1–2 minute
-   sample) from the repo root. Fix every
-   FAIL; fix WARNs unless there is a reason (say it). Re-run until it passes.
-5. **If you render a draft video,** look at a frame every 2 seconds from start to end before you show it, and fix
-   repeated or static pictures, jumps and overlapping text first.
-6. **Deliver** the file and a short Turkish note: word count, estimated minutes, visual shares, and any fact you
-   kept with a softer wording because the source was not exact.
+- One central question and one coherent journey per episode.
+- Every chapter advances the question; no disconnected fact lists.
+- Every important number receives a comprehensible comparison or explanation. Source the comparison too.
+- Narration is natural spoken English, generally using “we” when speaking about humanity.
+- Prefer active verbs, concrete images and clear sentences. Vary sentence length deliberately; use short lines and pauses for emphasis without forcing a formula.
+- No greetings, “in this video” introductions, empty hype or invented personal anecdotes.
+- No subscribe/like call unless the owner explicitly requests one.
+- Claims have no inline citations or source markers. Put references only in the final `SOURCES:` block.
+- Every narration line has exactly one visual instruction tag.
+- Do not describe what the viewer can already see; narration should add meaning, context or tension.
+- Keep the difference between what is observed, inferred, simulated and unknown explicit in the research and wording.
 
-## Output format (what senaryo.txt is, in order)
+## 3. Workflow
 
-```
+1. **Understand the topic.** Identify the central mystery/question, why it matters, the strongest visual opening, the narrative spine, the evidence needed, the human/Earth connection and the closing payoff.
+2. **Research before scripting.** Prioritise mission/science agencies (NASA, JPL, ESA, ESO, JAXA), instrument and mission archives, peer-reviewed papers and original datasets. Use news coverage only as a route to primary sources. Open and inspect sources, not just snippets. Record URLs and which claims each source supports. If evidence is weak, soften or remove the claim.
+3. **Build the story.** Choose one main structure: a scale journey, a timeline, or an evidence investigation. Use 6–8 chapters for a long documentary; Shorts compress the same story logic into 1–3 chapters.
+4. **Plan visuals alongside the narration.** For every line decide what the viewer should see, why that visual is best, what the camera does, and how it connects to adjacent shots. Do not create a pile of images first and retrofit the story afterwards.
+5. **Write** `senaryo.txt` in the format below. The owner may ask for the script directly; otherwise provide a concise Turkish story outline for approval before a full script.
+6. **Check.** Run `python3 skills/belgesel-senaryo/check_script.py senaryo.txt` from the repository root. Add `--short` for a 1–2 minute sample/Short and `--timeline` to print shot timecodes. Fix every FAIL and review every WARN.
+7. **Review visual quality.** If a draft is rendered, inspect the full video and representative frames throughout. Check scientific integrity, visual quality, continuity, camera movement, lighting, composition, pacing, text and sound before delivery.
+8. **Deliver.** Provide the script, source list, estimated duration, chapter outline and any uncertainty that affected wording. Do not claim a render or test that was not actually run.
+
+## 4. Script format
+
+```text
 TITLE: The Moon Where It Rains
 QUESTION: Titan's methane should have vanished long ago. So why is it still raining?
 
 # A world under orange haze
-Line of narration, one to three short sentences. [3D: titan approach]
-Next line. [NASA: Titan haze Cassini]
+On a moon of Saturn, it rains. [3D: titan approach]
+Not water. The rain is methane. [NASA: Titan clouds Cassini]
 
-# The landing | But no camera could see through the haze.
+# The hidden cycle | But the clouds are only the beginning.
 ...
 
 SOURCES:
-- NASA Science, Titan facts: size, temperature, air pressure. https://science.nasa.gov/...
-- ESA, Huygens landing: date, descent time. https://www.esa.int/...
+- NASA Science, Titan facts: size, temperature and atmosphere. https://science.nasa.gov/...
+- ESA, Huygens landing: date and descent. https://www.esa.int/...
 ```
 
-- `TITLE:` the video title. `QUESTION:` the one big question, as the viewer would ask it.
-- `# Chapter title | Link sentence` starts a chapter. Title ≤ 5 words (it appears on screen). From chapter 2 on,
-  the link starts with **But**, **So** or **Therefore**, never "And then".
-- Each narration line ends with **exactly one visual tag** (table below). Untagged lines are not allowed.
-- Optional, inside a line, right after the sentence they belong to:
-  - `[TEXT: 5,150 km wide]` on-screen text, one number or one name, ≤ 6 words. Use it for the big numbers,
-    about one per chapter.
-  - `[PAUSE]` (1.2 s extra silence) or `[PAUSE: 1.5]` (0.3–3 s). After a big reveal or a big scale. 6–10 per video.
-- Claims carry **nothing** next to them: no source tags, footnotes or brackets. Sources live only in the
-  `SOURCES:` list at the end (it goes to the video description). Each source line: publisher, page title, which
-  facts it supports, URL.
-- No subscribe/like call unless the owner asked for one in this video.
+- `TITLE:` is the video title. `QUESTION:` is the single question the viewer wants answered.
+- Start each chapter with `# Chapter title`. A link line may follow the title after `|`; from chapter two onward it should make the causal or narrative connection clear (often “But”, “So” or “Therefore”), without forcing a mechanical template.
+- Every narration line ends with exactly one visual tag.
+- Optional `[TEXT: ...]` places a short, useful on-screen phrase/number on the relevant shot (maximum 6 words).
+- Optional `[PAUSE]` or `[PAUSE: 1.5]` adds silence after a reveal or important thought (0.3–3 seconds). Use silence intentionally, not as a quota.
+- Put sources only in `SOURCES:` at the end. Each entry should include publisher, page/paper title, supported facts and URL.
+- The planner passes the `SOURCES:` block into the video description.
 
-### Visual tags
+## 5. Visual instruction tags
 
-| Tag | Use |
+| Tag | Purpose |
 |---|---|
-| `[3D: body move]` | Our 3D flight (Gaia Sky first, then Blender; `[GAIASKY:]` / `[CELESTIA:]` force one). body: sun mercury venus earth moon mars jupiter saturn uranus neptune europa enceladus titan io pluto exoplanet. move: approach orbit flyby rise pullback drift. Nothing else works. |
-| `[NASA: words]` | Real photo searched on images.nasa.gov. 2–5 concrete words: target + mission/instrument (`Titan lakes Cassini radar`, not `beautiful moon`). |
-| `[NASA-VIDEO: words]` | Real footage, same rule. |
-| `[AI: prompt]` | AI illustration (labelled in the description). Only where no real image or 3D can show it: a surface view nobody photographed, a process. One photorealistic scene, no text in the image. |
-| `[FILE: assets/x.jpg, CLASS]` | The owner's own file. Only when he gave one. |
+| `[3D: body move]` | A scene rendered by the existing 3D pipeline. Use supported body names and camera moves from the project. |
+| `[GAIASKY: body move]` / `[CELESTIA: body move]` | Explicitly select the named 3D source where supported. |
+| `[NASA: words]` | Search for a real still image. Use 2–5 concrete terms including target and mission/instrument where possible. |
+| `[NASA-VIDEO: words]` | Search for authentic video footage. |
+| `[AI: prompt]` | Request an illustrative generated visual when it is the best way to tell that part of the story. Describe one coherent scene, composition, lighting, lens/camera intent and scientifically relevant details. Do not request text in the image. This is an internal production instruction, not an on-screen label. |
+| `[AI-VIDEO: prompt]` | Request generated motion only when the current pipeline supports it and the shot benefits from it. |
+| `[FILE: assets/x, CLASS]` | Use an existing supplied/local asset with its correct provenance class. |
 
-**Every line shows something new.** The same view never stays on screen for more than about 10 seconds; give the
-next line a closer look, another angle, a real photo or a diagram. Never reuse one tag (same words) on more than two
-lines. Every chapter has at least one real photo or real footage; our own drawings and AI images are not "real".
+There is **no fixed percentage, quota or target** for generated visuals, real archive footage or 3D. Decide shot by shot based on narrative need, scientific integrity, visual quality, licensing and available resources. Do not force a source mix to satisfy a ratio. The existing 3D/real-imagery mix is a flexible creative option, not a mandatory split.
 
-Shares over the whole script: about half `[3D:]`, about half `[NASA:]`/`[NASA-VIDEO:]`, `[AI:]` ≤ 35 % (aim
-≤ 20 %). Put the real photo right after the 3D view of the same thing ("This is the real one.").
+Internal production tags and provenance metadata are not visible labels. Never add an AI-specific badge, watermark or corner label to the finished video. Never present a generated reconstruction, simulation or artist concept as a real telescope/spacecraft photograph or direct observation. Use a neutral contextual description when the audience needs to know a scene is an illustration or reconstruction.
 
-## Structure (11 minutes ≈ 1,200–1,400 words)
+## 6. Cinematic visual quality bar
 
-| Part | Where | What |
-|---|---|---|
-| Opening | 0–30 s | Strongest image first. First sentence is the big question or what is at stake. By 30 s the viewer knows what will be answered. No greeting, no "in this video". |
-| Chapters | 6–8, ~150–220 words each | One step of the journey each. Each ends on a question the next chapter starts answering within 20 s. |
-| Hooks | ~25 %, 50 %, 75 % | A reveal, a scale comparison or a surprising sourced number. |
-| Earth connection | after the main evidence | Why this matters for life on Earth, for us. |
-| Answer | by ~90 % | What we know, what we don't, one new question. Close in ≤ 10 s. The opening image or question returns; the last sentence is a meaning, not a number. |
+A shot is not ready merely because an image exists or its resolution is high. Design and review:
 
-**Short sample or YouTube Short (1–2 minutes):** 100–300 words (about 110 for one minute), 1–3 chapters,
-2–4 pauses, at least one `[TEXT:]`; everything else stays the same (one question, a comparison for each big
-number, the opening image returns at the end, sources at the end). Check it with `--short`.
+- **Composition:** strong focal point, readable silhouette, deliberate framing and foreground/midground/background separation.
+- **Lighting:** coherent direction, believable illumination, controlled highlights and visible shadow detail.
+- **Depth and scale:** credible scale cues, spatial layers and perspective that help the viewer understand the subject.
+- **Camera:** purposeful establishing shots, approaches, fly-throughs, orbits, close-ups and reveals. Motion must serve the story.
+- **Continuity:** keep spacecraft, planets, environments, colour, geometry, lighting and scale consistent across connected shots.
+- **Scientific plausibility:** do not distort orbital geometry, relative scale, physical behaviour or observed features for spectacle.
+- **Photorealism where appropriate:** avoid plastic, toy-like or synthetic-looking output when the scene is meant to read as photographic. Diagrams and concepts should look intentionally designed, not falsely documentary.
+- **Shot progression:** avoid slideshow pacing, repetitive framing and unmotivated movement. Each new shot should add information, scale, emotion or a new point of view.
 
-Spines: **scale journey** (near → far, Xverse style), **timeline** (then → now → next), **evidence investigation**
-(clue → test → result). Pick one and say which in the plan.
+Prefer real mission imagery and data when they provide the strongest evidence. Use scientific CGI, original 3D, artist concepts or generated illustrations when they better explain a process, show an unobservable event, or create a controlled cinematic view. Make the source nature clear in project records and narration context without adding AI-specific on-screen labels.
 
-## Voice
+## 7. Narrative structure and pacing
 
-Base: calm, flowing, "we" for humanity (Xverse). Explanations: concrete, every big idea tied to an everyday
-equivalent or a real moment (Bebar Bilim).
+### Long documentary
+- Target roughly 1,200–1,400 narration words for an approximately 11-minute episode; adjust when the story genuinely needs a different length.
+- Usually 6–8 chapters. Each chapter adds a new step in the investigation or journey.
+- Open with the strongest question, contradiction or image. Establish what is at stake early.
+- Place meaningful discoveries and scale comparisons throughout, not all in the opening.
+- Connect the science to Earth, life or human understanding where that connection is real and relevant.
+- Answer the central question near the end. Separate what is known from what remains uncertain.
+- Return to the opening image/question for a memorable payoff. End on meaning or a new question, not a list of facts.
 
-- One idea per sentence, ≤ 18 words, written for the ear. Numbers as they are said ("about 94 degrees above
-  absolute zero").
-- Every big number gets a human-scale comparison in the next sentence, and that comparison's numbers are sourced too.
-- A short, flat sentence before a key fact. Silence (`[PAUSE]`) after it.
-- Do not describe what is on screen; add what the picture cannot say.
-- At most one descriptive phrase per sentence. No hype words: incredible, mind-blowing, shocking, insane,
-  terrifying, mysterious, unbelievable, you won't believe, scientists are baffled.
-- Say "we don't know yet" plainly. Speculation is named as speculation and kept to the end. Certainty words
-  follow the source: measured → "is"; strong evidence → "almost certainly"; possible → "may"; idea → "one idea is".
-- The voice is synthetic: feeling comes from sentence length and pauses, not adjectives.
+### Short / sample
+- Usually 100–300 words, approximately 1–2 minutes, 1–3 chapters.
+- Keep the same single-question, evidence-first, cinematic story identity.
+- Use one strong opening, one clear discovery/explanation, and a concise payoff.
+- Do not compress so aggressively that scientific qualifications become misleading.
 
-Good: `Light from the Sun takes about eight minutes to reach us. [PAUSE] So every time we look at it, we see the past.`
-Bad: `Incredibly, the mind-blowing light from our star takes a shocking 8.3 minutes to travel 149.6 million km!`
+## 8. Voice and scientific integrity
 
-## Turning the script into a video on the Mac
+- Spoken, clear, warm and confident without sounding like a lecturer or a hype trailer.
+- Use an analogy when it genuinely clarifies scale or an abstract process; do not force an analogy for every sentence.
+- Certainty follows evidence: measured/observed → “is”; strong evidence → “almost certainly”; possible → “may”; hypothesis → “one possibility is”.
+- Say “we do not know yet” when that is the honest answer.
+- Avoid unsupported absolutes, false precision and invented quotes.
+- Keep claims traceable to the `SOURCES:` block. Do not cite a source that does not support the attached claim.
+- No copyrighted film clips or unlicensed artwork. Verify reuse terms for each external asset before publication.
 
-After the script is approved, give the owner these steps **in Turkish**, with the episode name filled in
-(a short folder name, lowercase, no spaces, e.g. `kandaki_demir`). The studio lives in `~/cosmic-storyline-studio`
-on his MacBook (M1 Pro). Every step runs in Terminal.
+## 9. Mac production handoff
 
-1. **Get ready** (every new Terminal window):
-   ```
-   cd ~/cosmic-storyline-studio
-   git checkout script-skill
-   source .venv/bin/activate
-   ```
-2. **Save the script:** copy the whole senaryo.txt text, then
-   ```
-   mkdir -p episodes/<name>
-   pbpaste > episodes/<name>/senaryo.txt
-   ```
-3. **Check the tools** (optional, once): `python3 studio.py doctor`
-4. **Make the video:** `python3 studio.py all <name> --script episodes/<name>/senaryo.txt`
-   (add `--draft` for a quick low-resolution draft first). Use `python3`, not `python`.
-5. **Result:** `episodes/<name>/build/final.mp4` (the draft: `final_draft.mp4`), with `description.txt`
-   (chapters, SOURCES, visual credits) and `captions.srt` in the same folder.
+The existing pipeline remains the production route. Do not replace it with a parallel renderer.
 
-What the studio uses, all on the Mac, free: **Kokoro** voice `am_michael` (Piper for a `LANG: tr` episode);
-**NASA** images downloaded by search (needs internet); **mflux** (FLUX.2 klein 4B) for `[AI:]` images;
-**Gaia Sky** for `[3D:]` shots (best opened before the run; the studio tries to start it), **Blender** when Gaia Sky
-cannot film a shot; ffmpeg for the edit. `FORMAT: shorts` at the top makes a vertical 1080x1920 Short.
+After the script is approved, the owner can run from Terminal:
 
-**Before publishing:** open `description.txt` and check every NASA image under VISUAL CREDITS on its own page
-(credit and licence); some NASA pages carry images owned by others.
+```bash
+cd ~/cosmic-storyline-studio
+source .venv/bin/activate
+python3 skills/belgesel-senaryo/check_script.py episodes/<name>/senaryo.txt --timeline
+python3 studio.py all <name> --script episodes/<name>/senaryo.txt
+```
 
-**If something fails:**
+Use `--short` for checking a Short. Use `--draft` for a quick draft render. `FORMAT: shorts` in the script selects the existing vertical format. The final output location and active Mac dependencies must be confirmed from the current project runbook; do not assume a command succeeded because it was suggested.
 
-| Message | Fix |
+## 10. Common failure modes
+
+| Failure | Correction |
 |---|---|
-| `can't open file ... studio.py` | You are in the home folder: `cd ~/cosmic-storyline-studio` |
-| `command not found: python` | Use `python3` |
-| `pathspec 'script-skill' did not match` | The repo was cloned with one branch: `git remote set-branches origin '*' && git fetch origin`, then `git checkout script-skill` |
-| `No module named 'cv2'` (or another module) | The environment is not active: `source .venv/bin/activate` |
-
-## Common mistakes
-
-| Mistake | Fix |
-|---|---|
-| A fact list with no question driving it | Every chapter must move the one big question forward |
-| Numbers without a comparison | Add the everyday equivalent in the next sentence |
-| A number from memory or a news site alone | Find it on the agency page or the paper, or cut it |
-| A source marker next to a claim | Remove it; the source goes in SOURCES only |
-| `[3D: crab nebula flyby]` | Only the listed bodies render; use `[NASA:]` for anything else |
-| Ending on "subscribe" or a statistic | End on the returning image and a meaning |
-| 1,600+ words | Too fast for this channel; cut to 1,400 |
+| A fact list with no central question | Rebuild the chapter order around one question and a clear journey. |
+| A number with no explanation | Add a useful scale comparison and source it. |
+| A dramatic claim supported only by news coverage | Find the agency source, paper or dataset, or soften/remove the claim. |
+| Generated imagery presented as archival evidence | Reframe it as an illustration/reconstruction in the story and project records. |
+| Visually impressive but scientifically wrong scene | Correct the geometry/physics or choose a different visual method. |
+| Repeated shot composition or random camera movement | Redesign the storyboard and motivate each camera move. |
+| A separate creator imitation mode | Do not use one. All episodes follow this single Cosmic Storyline identity. |
