@@ -103,7 +103,7 @@ Style changes must identify their scope (current shot, current episode, or futur
 1. Confirm the three reference-channel source analyses and consolidate one Style DNA. **DONE:** the owner-approved unified Style DNA is recorded above; the earlier detailed analysis file is still not located.
 2. Audit existing episode/asset schemas and validator extension points. **PARTIAL:** generated-visual provenance was aligned in the PR branch and the multi-AI foundation branch; full manifest/batch schema audit remains.
 3. Define JSON schemas for batch requests, manifests and shared style configuration. **DONE (draft v1.0.0):** request schema, manifest schema, style schema and `config/visual-style.v1.json` are added. They are not yet runtime-validated.
-4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes. **PARTIAL:** dry-run validator and regression tests are authored; importer is not implemented.
+4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes. **PARTIAL:** dry-run validator, schema validation and fail-closed importer are authored; runtime tests and Mac pilot are pending.
 5. Add a task/approval queue and AI role contracts. **PENDING.**
 6. Integrate the Claude/Gemini handoff with explicit human checkpoints. **PENDING; account and shared-folder access not verified.**
 7. Pilot on a non-release episode/sample; run repository tests and inspect rendered output. **PENDING.**
@@ -165,3 +165,13 @@ The role split is defined, but the multi-AI system is **not yet operationally co
 - No new PR was opened from `multi-ai-foundation` yet. Its diff overlaps several files changed by open PR #2 (including `AGENTS.md`, `config.json`, `docs/DECISIONS.md`, `docs/VISUAL_STANDARD.md`, `local/planner.py`, `scripts/common.py`, `scripts/meta.py` and `scripts/validate.py`).
 - Keep PR #2 and the integration branch separate until their changes are reconciled. Opening a second PR against `mac-local` now would create duplicate/conflicting review scope.
 - PR #1 and PR #2 remain open and unmerged. No branch was merged, no deployment was made and nothing was uploaded or published.
+
+
+## Visual importer implementation checkpoint — 2026-12-17
+
+- Added `scripts/import_visual_batch.py` on the isolated `visual-batch-importer` branch. Dry-run is the default; file copying and `episode.json` mapping require `--apply`.
+- The importer validates request, manifest and referenced style config against the checked-in JSON Schemas, then reuses `validate_visual_batch.py` for episode/beat/shot mapping, file integrity and media checks.
+- Added fail-closed safeguards: no replacement of an existing shot visual, no ambiguous multiple generated assets mapped to one shot, no target symlink, SHA-256 recheck after staging, and refusal when the episode/request/manifest changes during processing. Video import requires `ffprobe`.
+- Added regression tests in `tests/test_visual_batch_import.py` and `jsonschema` to Mac/server setup dependencies.
+- Targeted Linux tests on `ai-studio-server`: **13 passed** (`tests/test_visual_batch.py` and `tests/test_visual_batch_import.py`). **Mac runtime test edilmedi.** The importer is not production-verified; run the tests and a sample dry-run on the owner's Mac before any real import.
+- PR review is scoped to `multi-ai-foundation`; no merge, Mac file changes, upload or publication occurred.
