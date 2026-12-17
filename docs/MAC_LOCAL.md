@@ -16,7 +16,7 @@ script.txt ─► studio.py new ─► episode.json + plan.txt ─► studio.py 
 | File | Role |
 |---|---|
 | `studio.py` | `doctor`, `new`, `make`, `all`; caching, parallel render (`--jobs`), Turkish console messages |
-| `local/planner.py` | script text with optional `[NASA:] [NASA-VIDEO:] [3D:] [GAIASKY:] [CELESTIA:] [AI:] [AI-VIDEO:] [FILE:]` visual tags, `[TEXT:]` on-screen text, `[PAUSE]` silences and a `SOURCES:` list → shots (scripts are written with `skills/belgesel-senaryo`) |
+| `local/planner.py` | script text with optional `[NASA:] [NASA-VIDEO:] [3D:] [GAIASKY:] [CELESTIA:] [AI:] [AI-VIDEO:] [FILE:]` visual tags, `[TEXT:]` on-screen text, `[PAUSE]` silences and a `SOURCES:` list → shots (scripts use the single unified Cosmic Storyline identity in `skills/belgesel-senaryo`) |
 | `local/image_gen.py` | text-to-image: `mflux` (default), `drawthings` (HTTP API), `comfyui`, `placeholder` (tests) |
 | `local/depth_video.py` | image-to-video by depth parallax (Depth Anything V2 Small on MPS, or a brightness heuristic) |
 | `local/comfy.py` | ComfyUI API client (upload, queue, poll, download) for real AI video |
