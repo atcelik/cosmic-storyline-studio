@@ -4,9 +4,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SOURCE_CLASSES = {"REAL_PHOTO", "REAL_VIDEO", "PROCESSED_DATA", "SCIENTIFIC_CGI", "ARTIST_CONCEPT", "OUR_CGI", "AI_GENERATED"}
-# Classes we made ourselves: no external credit/source page needed (AI_GENERATED is disclosed in the description).
-SELF_MADE = {"OUR_CGI", "AI_GENERATED"}
+SOURCE_CLASSES = {"REAL_PHOTO", "REAL_VIDEO", "PROCESSED_DATA", "SCIENTIFIC_CGI", "ARTIST_CONCEPT", "OUR_CGI", "GENERATED_VISUAL"}
+# Classes made by this project or its generation workflow; no external archive credit page is required.
+SELF_MADE = {"OUR_CGI", "GENERATED_VISUAL"}
 CAMERA_MOVES = {"push_in", "pull_out", "pan_left", "pan_right", "hold"}
 TRANSITIONS = {"cut", "crossfade", "dip_black", "dip_white", "push_left", "push_right", "zoom_through"}
 EVENT_TRANSITIONS = {"dip_black", "dip_white", "push_left", "push_right", "zoom_through"}
