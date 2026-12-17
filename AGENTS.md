@@ -6,6 +6,7 @@ Scripts and story come from the owner (drafted with ChatGPT, approved by the own
 
 Read these before any task: `docs/PIPELINE.md`, `docs/RETENTION_STANDARD.md`, `docs/VISUAL_STANDARD.md`,
 `docs/AUDIO_STANDARD.md`, `docs/EPISODE_FORMAT.md`, and the latest entries of `docs/DECISIONS.md`.
+For Claude–Gemini visual handoff work, also read `docs/AI_VISUAL_HANDOFF.md` and the schemas under `schemas/`.
 
 ## Non-negotiable rules
 1. **Free only.** No paid APIs, no paid licences, no paid assets. If something needs payment, stop and say so.
@@ -50,3 +51,11 @@ End every task with: **Done** (what exists, file paths) · **Verified** (command
 
 ## Local Mac studio
 On the owner's Mac the whole chain runs with `python studio.py all epNN --script senaryo.txt` (see `docs/MAC_LOCAL.md`). Same gates apply: report the draft (G3) before the final render unless the owner said "run everything".
+
+
+## Multi-AI visual handoff
+- Claude authors a `visual-batch-request`; Gemini returns the matching `visual-batch-manifest` and asset files. A batch contains 1–5 assets.
+- Preserve exact episode, beat, shot and asset IDs. Never map assets by filename guessing or array order.
+- Before any import, run `python scripts/validate_visual_batch.py episodes/epNN request.json manifest.json`. This is a dry-run validator; it does not copy files or edit `episode.json`.
+- The validator must pass before a future importer is allowed to map assets. Do not overwrite an approved asset without explicit replacement approval.
+- Generated files use internal `GENERATED_VISUAL` provenance. No fixed generated-visual quota and no AI-specific on-screen labels.
