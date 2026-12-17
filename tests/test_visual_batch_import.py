@@ -107,7 +107,7 @@ def test_existing_visual_is_never_replaced(tmp_path):
     assert not (ep / "assets/generated/S001__EP02_S001_A01.png").exists()
 
 
-def test_schema_invalid_request_is_rejected(tmp_path):
+def test_duplicate_request_asset_ids_are_rejected(tmp_path):
     repo, ep, req, manifest, _, _ = _fixture(tmp_path)
     request = json.loads(req.read_text())
     request["asset_requests"].append(request["asset_requests"][0])
@@ -115,7 +115,7 @@ def test_schema_invalid_request_is_rejected(tmp_path):
     try:
         import_batch(ep, req, manifest, repo)
     except ImportRejected as exc:
-        assert "JSON Schema" in str(exc)
+        assert "duplicate requested asset_id" in str(exc)
     else:
         raise AssertionError("expected duplicate asset request to be rejected")
 
@@ -144,3 +144,27 @@ def test_style_identity_must_match_approved_config(tmp_path):
         assert "does not match" in str(exc)
     else:
         raise AssertionError("expected style mismatch to be rejected")
+
+
+def test_two_generated_assets_cannot_ambiguously_target_same_shot(tmp_path):
+    repo, ep, req, manifest, _, data = _fixture(tmp_path)
+    second = dict(data['assets'][0])
+    second['asset_id'] = 'EP02_S001_A02'
+    second['file'] = 'bundle/visual-2.png'
+    media = ep / 'bundle' / 'visual-2.png'
+    Image.new('RGB', (64, 32), (30, 20, 10)).save(media)
+    second['byte_size'] = media.stat().st_size
+    second['sha256'] = hashlib.sha256(media.read_bytes()).hexdigest()
+    data['assets'].append(second)
+    manifest.write_text(json.dumps(data))
+    request = json.loads(req.read_text())
+    extra = dict(request['asset_requests'][0])
+    extra['asset_id'] = 'EP02_S001_A02'
+    request['asset_requests'].append(extra)
+    req.write_text(json.dumps(request))
+    try:
+        import_batch(ep, req, manifest, repo)
+    except ImportRejected as exc:
+        assert 'multiple generated assets target one visual slot' in str(exc)
+    else:
+        raise AssertionError('expected ambiguous shot mapping to be rejected')
