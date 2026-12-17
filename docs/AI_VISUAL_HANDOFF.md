@@ -95,7 +95,7 @@ The importer is not implemented yet. When implemented, it must verify:
 - JSON files parse successfully. The dry-run validator and regression tests have been authored, but no JSON Schema engine or repository test suite has been run in this environment.
 - The sample style configuration is a starting point and requires owner review before being treated as final.
 - No Gemini or Claude account connection, shared folder or automated transfer has been verified.
-- No importer, task queue or end-to-end test exists yet.
+- The importer is authored on `visual-batch-importer` but is not runtime-verified. The task queue and end-to-end test remain unimplemented.
 - No Mac runtime tests were run as part of this change.
 
 
