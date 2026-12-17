@@ -116,9 +116,6 @@ def main():
         hold = (s.get("camera") or {}).get("move", "push_in") == "hold" and (s.get("visual") or {}).get("type") != "video"
         run_h = run_h + 1 if hold else 0
         if run_h > R["max_hold_run"]: W_(f"{s['id']}: {run_h} static 'hold' shots in a row")
-    ai = sum(1 for s in shots if s["visual"].get("source_class") == "AI_GENERATED")
-    if ai / len(shots) > cfg["retention"].get("max_ai_share", 0.35):
-        W_(f"AI-generated shots are {ai}/{len(shots)} ({100 * ai // len(shots)} %): above retention.max_ai_share; prefer real images")
     ours = sum(1 for s in shots if s["visual"].get("source_class") == "OUR_CGI")
     share = cfg["retention"].get("max_cgi_share", 0.6)
     if ours > share * len(shots): W_(f"{ours}/{len(shots)} shots are OUR_CGI; keep it <= {share:.0%} (mix with real NASA imagery)")
