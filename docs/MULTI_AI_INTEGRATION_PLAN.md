@@ -103,7 +103,7 @@ Style changes must identify their scope (current shot, current episode, or futur
 1. Confirm the three reference-channel source analyses and consolidate one Style DNA. **DONE:** the owner-approved unified Style DNA is recorded above; the earlier detailed analysis file is still not located.
 2. Audit existing episode/asset schemas and validator extension points. **PARTIAL:** generated-visual provenance was aligned in the PR branch and the multi-AI foundation branch; full manifest/batch schema audit remains.
 3. Define JSON schemas for batch requests, manifests and shared style configuration. **DONE (draft v1.0.0):** request schema, manifest schema, style schema and `config/visual-style.v1.json` are added. They are not yet runtime-validated.
-4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes. **PARTIAL:** dry-run validator and regression tests are authored; importer is not implemented.
+4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes. **PARTIAL:** dry-run validator, schema validation and fail-closed importer are authored; runtime tests and Mac pilot are pending.
 5. Add a task/approval queue and AI role contracts. **PENDING.**
 6. Integrate the Claude/Gemini handoff with explicit human checkpoints. **PENDING; account and shared-folder access not verified.**
 7. Pilot on a non-release episode/sample; run repository tests and inspect rendered output. **PENDING.**
