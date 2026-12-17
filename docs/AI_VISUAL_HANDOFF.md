@@ -1,0 +1,89 @@
+# Cosmic Storyline — Claude ↔ Gemini Visual Handoff
+
+Status: contract v1.0.0; implementation and runtime validation pending.
+
+## Purpose
+
+This contract removes guesswork when Claude requests visuals and Gemini returns them. Every requested asset is tied to an existing episode and stable shot ID. The manifest is the authoritative mapping between a generated file and its intended shot.
+
+This is a handoff contract, not a new renderer. The existing Mac production pipeline and `episode.json` remain authoritative.
+
+## Files and ownership
+
+| File | Owner | Purpose |
+|---|---|---|
+| `schemas/visual-batch-request.schema.json` | Claude authors | Defines the assets to generate |
+| `schemas/visual-batch-manifest.schema.json` | Gemini returns | Records generated, failed and skipped assets |
+| `schemas/visual-style-config.schema.json` | Project owner / coordinator | Defines the versioned shared visual identity |
+| `config/visual-style.v1.json` | Project owner | Current approved Cosmic Storyline style configuration |
+
+## Workflow
+
+1. Claude creates a request only after the episode script, beat IDs and shot IDs are stable enough for visual planning.
+2. Claude assigns a unique `batch_id` and a unique `asset_id` to every requested output. A batch contains 1–5 assets; do not split or combine requests in a way that loses IDs.
+3. Each request includes the existing `shot_id`, `beat_id`, visual intent, full prompt, relevant negative prompt, aspect ratio, camera intent, continuity notes and scientific constraints.
+4. Gemini generates only the requested assets. It must not silently rewrite the story, invent scientific labels/data, or substitute a different shot.
+5. Gemini returns the files plus one manifest. Every requested `asset_id` must appear exactly once in the manifest, including failed or skipped work. A partial delivery is acceptable only when clearly marked `partial`.
+6. Gemini records `source_class: GENERATED_VISUAL` as internal provenance for generated outputs, and supplies the actual prompt used, media type, dimensions, byte size and SHA-256.
+7. Claude validates the manifest, verifies file hashes and dimensions, checks shot-ID coverage and continuity, then maps accepted assets into the existing episode asset paths.
+8. The owner reviews the assembled visual sequence at the existing approval gate. No upload or publication is authorized by a successful handoff.
+
+## Deterministic file naming
+
+Use this pattern for generated outputs:
+
+```text
+assets/generated/{shot_id}__{asset_id}.{ext}
+```
+
+Examples:
+
+```text
+assets/generated/S003__EP02_S003_A01.webp
+assets/generated/S004__EP02_S004_A01.png
+```
+
+The manifest's `file` value must be a safe relative path. Absolute paths, parent traversal (`..`), symlinks escaping the episode folder and duplicate destinations are rejected by the future importer.
+
+## Batch rules
+
+- Maximum 5 requested assets per batch; fewer are allowed.
+- An asset ID is unique within an episode and must not be reused for a different prompt.
+- A shot may have more than one requested asset only when each has its own asset ID and a clear purpose (for example, a continuity reference and a final plate).
+- No asset may be mapped by filename guessing, array order or visual similarity alone.
+- The importer must fail closed on missing, duplicate, unexpected or mismatched IDs.
+- Failed/skipped items require a reason; Claude may create a new request for retry with new batch ID while retaining the original asset ID only when the retry is explicitly linked.
+- Generated files are not scientific evidence, archival photography or direct observation. They must never be represented as such.
+
+## Style and scientific rules
+
+- All requests reference the same approved, versioned Cosmic Storyline style configuration.
+- The shared identity combines cinematic scale, curiosity-led storytelling, clear scientific explanation and transparent evidence handling.
+- Do not imitate any reference creator's voice, likeness, persona, signature wording, thumbnails or shot-by-shot expression.
+- Choose the visual method per shot. There is no fixed percentage or quota for generated visuals.
+- No AI-specific on-screen label, badge or watermark. `GENERATED_VISUAL` is internal provenance only.
+- Numeric, geometric, orbital or comparative scientific diagrams must be built from verified structured data and validated geometry, not inferred from an image model's output.
+- Where a reconstruction could be mistaken for real imagery, use neutral contextual wording such as “Illustration” or “Digital reconstruction” when a label is genuinely needed.
+
+## Acceptance checks for the future importer
+
+The importer is not implemented yet. When implemented, it must verify:
+
+1. Both JSON documents conform to their schemas.
+2. The request contains 1–5 unique asset IDs.
+3. Manifest batch and episode IDs match the request.
+4. Every requested asset ID appears exactly once; no unrequested asset is accepted.
+5. Every generated file exists inside the episode workspace and its SHA-256 and byte size match.
+6. File extension, declared MIME type and decoded media type agree.
+7. Image dimensions and video duration are readable and meet the shot's requirements.
+8. The shot ID exists in the current episode and has not changed since the request was created.
+9. The destination does not overwrite an existing approved asset without an explicit replacement action.
+10. Import produces a report and a reversible mapping; it does not silently alter script text, claims, camera plan or owner approval state.
+
+## Current limitations
+
+- JSON schemas and this handoff specification are authored; they have not yet been validated with a JSON Schema validator.
+- The sample style configuration is a starting point and requires owner review before being treated as final.
+- No Gemini or Claude account connection, shared folder or automated transfer has been verified.
+- No importer, task queue or end-to-end test exists yet.
+- No Mac runtime tests were run as part of this change.
