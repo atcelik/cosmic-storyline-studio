@@ -2,19 +2,15 @@ TITLE: The Iron in Your Blood
 QUESTION: Where did the iron in our blood come from?
 FORMAT: shorts
 
-Put your hand on your heart. [PAUSE: 1] [AI: hand resting on chest, warm amber light, blue rim light]
-Your body holds about four grams of iron. [TEXT: 4 grams] [AI: hand resting on chest, warm amber light, blue rim light]
-Enough to make one small nail. [NASA: iron meteorite]
-Most of it is in your blood, carrying oxygen with every beat. [AI: red blood cells flowing]
-But that iron was not made on Earth. [PAUSE: 1] [3D: earth pullback]
-
-It was forged inside stars. [NASA: massive star Eta Carinae]
-And scattered when they exploded, long before the Sun was born. [NASA: supernova remnant Chandra]
-[TEXT: "We're made of star stuff."] So tonight, step outside and look up. [PAUSE: 1.5] [NASA: Milky Way night sky]
-Then put your hand back on your heart. [NASA: Milky Way night sky]
-Those are the kind of furnaces your blood came from. [NASA: Milky Way galactic center]
+There is a star inside every drop of your blood. [AI: macro cinematic view of a red blood cell moving through a dark human blood vessel, scientifically plausible, dramatic but restrained lighting]
+Your body carries about four grams of iron. [TEXT: 4 grams] [NASA: iron meteorite close up]
+That is roughly enough to make a small nail. [AI: a small iron nail resting beside a subtle scientific illustration of a human blood cell, cinematic macro composition]
+But Earth did not make that iron. [PAUSE: 1] [3D: earth pullback]
+Long before our planet existed, massive stars forged many of the elements we carry. [NASA: massive star Eta Carinae]
+When some of those stars exploded, they scattered material into space. [NASA: supernova remnant Chandra]
+That material became part of the clouds that formed the Sun, Earth, and eventually us. [3D: sun approach]
+So the next time you feel your heartbeat, remember: some of its iron began in stars that died before our world was born. [PAUSE: 1.5] [NASA: Milky Way galactic center]
 
 SOURCES:
-- Harvard BioNumbers 104009 (Halliwell and Gutteridge, Biochem J 1984): an adult human contains about 4 g of iron; about 67 % of it is in haemoglobin. https://bionumbers.hms.harvard.edu/bionumber.aspx?id=104009
-- ESA, Supernovas blast iron into interstellar space (2025): iron forms in the cores of stars more than eight times as massive as the Sun and is blown into space when they explode; iron in our blood was minted in massive stars. https://www.esa.int/ESA_Multimedia/Images/2025/02/Supernovas_blast_iron_into_interstellar_space
-- Carl Sagan, Cosmos (1980), episode 1 "The Shores of the Cosmic Ocean": "We're made of star stuff." (via Quote Investigator) https://quoteinvestigator.com/2013/06/22/starstuff/
+- Harvard BioNumbers 104009 (Halliwell and Gutteridge, Biochem J 1984): an adult human contains about 4 g of iron; about 67 % is in haemoglobin. https://bionumbers.hms.harvard.edu/bionumber.aspx?id=104009
+- ESA, Supernovas blast iron into interstellar space (2025): iron forms in massive stars and is dispersed into space when they explode. https://www.esa.int/ESA_Multimedia/Images/2025/02/Supernovas_blast_iron_into_interstellar_space
