@@ -65,6 +65,16 @@ The manifest's `file` value must be a safe relative path. Absolute paths, parent
 - Numeric, geometric, orbital or comparative scientific diagrams must be built from verified structured data and validated geometry, not inferred from an image model's output.
 - Where a reconstruction could be mistaken for real imagery, use neutral contextual wording such as “Illustration” or “Digital reconstruction” when a label is genuinely needed.
 
+## Dry-run validation
+
+Run the current validator from the repository root:
+
+```bash
+python scripts/validate_visual_batch.py episodes/epNN request.json manifest.json
+```
+
+It checks episode/beat/shot mapping, request/manifest ID coverage, status consistency, safe paths, file existence, byte size, SHA-256, image decoding/dimensions and (when `ffprobe` is available) video metadata. It never copies files or edits `episode.json`. Video metadata is reported as a warning when `ffprobe` is unavailable.
+
 ## Acceptance checks for the future importer
 
 The importer is not implemented yet. When implemented, it must verify:
@@ -82,7 +92,7 @@ The importer is not implemented yet. When implemented, it must verify:
 
 ## Current limitations
 
-- JSON schemas and this handoff specification are authored; they have not yet been validated with a JSON Schema validator.
+- JSON files parse successfully. The dry-run validator and regression tests have been authored, but no JSON Schema engine or repository test suite has been run in this environment.
 - The sample style configuration is a starting point and requires owner review before being treated as final.
 - No Gemini or Claude account connection, shared folder or automated transfer has been verified.
 - No importer, task queue or end-to-end test exists yet.
