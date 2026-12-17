@@ -144,6 +144,8 @@ def prepare_import(episode_dir: Path, request_path: Path, manifest_path: Path, r
     if not root.is_dir():
         raise ImportRejected(f"episode path is not a directory: {episode_dir}")
     episode_path = root / "episode.json"
+    episode_before = episode_path.read_bytes()
+    episode = _read_json(episode_path)
     request = _read_json(request_path)
     manifest = _read_json(manifest_path)
     _validate_schema(request, repo_root / "schemas" / "visual-batch-request.schema.json", "request")
@@ -153,13 +155,17 @@ def prepare_import(episode_dir: Path, request_path: Path, manifest_path: Path, r
     errors, warnings, summary = validate_batch(root, request_path, manifest_path)
     if errors:
         raise ImportRejected("dry-run validator rejected batch: " + " | ".join(errors))
+    if _read_json(request_path) != request or _read_json(manifest_path) != manifest:
+        raise ImportRejected("request or manifest changed during validation; retry with stable files")
+    if episode_path.read_bytes() != episode_before:
+        raise ImportRejected("episode.json changed during validation; regenerate the request against the current episode")
     video_assets = [x for x in manifest["assets"] if x.get("status") == "generated" and x.get("media_type", "").startswith("video/")]
     if video_assets and any("ffprobe unavailable" in warning for warning in warnings):
         raise ImportRejected("ffprobe is required to verify generated video metadata before import")
 
-    episode = _read_json(episode_path)
     shots = {shot.get("id"): shot for shot in episode.get("shots", [])}
     plan = []
+    mapped_shots = set()
     for item in manifest["assets"]:
         if item.get("status") != "generated":
             continue
@@ -171,6 +177,11 @@ def prepare_import(episode_dir: Path, request_path: Path, manifest_path: Path, r
             raise ImportRejected(f"{item['asset_id']}: source escapes episode directory") from exc
         target = _target_path(root, item)
         _assert_no_symlink_path(root, target)
+        if item["shot_id"] in mapped_shots:
+            raise ImportRejected(
+                f"{item['shot_id']}: multiple generated assets target one visual slot; choose one explicitly"
+            )
+        mapped_shots.add(item["shot_id"])
         shot = shots.get(item["shot_id"])
         if shot is None:
             raise ImportRejected(f"{item['asset_id']}: shot disappeared after validation")
@@ -204,12 +215,12 @@ def prepare_import(episode_dir: Path, request_path: Path, manifest_path: Path, r
 
     if not plan:
         raise ImportRejected("manifest contains no generated assets to import")
-    return root, episode_path, episode, request, manifest, plan, warnings, summary
+    return root, episode_path, episode, episode_before, request, manifest, plan, warnings, summary
 
 
 def import_batch(episode_dir: Path, request_path: Path, manifest_path: Path, repo_root: Path, apply: bool = False):
     prepared = prepare_import(episode_dir, request_path, manifest_path, repo_root)
-    root, episode_path, episode, request, manifest, plan, warnings, summary = prepared
+    root, episode_path, episode, episode_before, request, manifest, plan, warnings, summary = prepared
     report = {
         "result": "DRY_RUN" if not apply else "IMPORTED",
         "batch_id": manifest["batch_id"],
@@ -233,6 +244,7 @@ def import_batch(episode_dir: Path, request_path: Path, manifest_path: Path, rep
     staging = root / "assets" / f".visual-import-{manifest['batch_id']}"
     if staging.exists():
         raise ImportRejected(f"staging directory already exists; inspect before retrying: {staging}")
+    _assert_no_symlink_path(root, staging)
     staging.mkdir(parents=True, exist_ok=False)
     created_targets = []
     try:
@@ -262,6 +274,8 @@ def import_batch(episode_dir: Path, request_path: Path, manifest_path: Path, rep
             visual["source_class"] = "GENERATED_VISUAL"
             item["shot"]["visual"] = visual
 
+        if episode_path.read_bytes() != episode_before:
+            raise ImportRejected("episode.json changed while assets were being staged; refusing to overwrite newer edits")
         _atomic_json_write(episode_path, episode)
     except Exception:
         for target in reversed(created_targets):
