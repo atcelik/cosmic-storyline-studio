@@ -64,3 +64,11 @@
 - (superseded) Celestia: no headless mode, but the owner's Mac has a screen, so 3D shots are filmed in the open Celestia window by a generated CELX script (owner OK 2026-12-13); Blender is the fallback.
 - Status: see `docs/MAC_LOCAL.md` (tested in a Linux sandbox; nothing run on macOS yet).
 - 2026-12-13 (later): owner declined the fast distilled Wan 2.2 build; AI video stays as it was (opt-in ComfyUI workflow).
+
+
+## 2026-12-17 — Cosmic Storyline unified creative identity and visual sourcing
+- Owner approved one original Cosmic Storyline identity combining high-level craft principles from Xverse Studios (cinematic scale and visual journey), Barış Özcan (curiosity-led narrative, human meaning and memorable payoff), and Bebar Bilim (scientific depth, clarity and evidence discipline). Do not imitate any creator's voice, likeness, persona, signature wording, thumbnails or shot-by-shot expression.
+- Exceptionally high visual quality is mandatory: cinematic composition, lighting, depth, purposeful camera language, visual continuity and shot-level review. Quality is not defined by resolution alone.
+- Choose each shot's visual method according to its needs: real imagery, processed data, scientific CGI, original 3D/CGI, artist concept or generated illustrative visual. There is no fixed generated-visual percentage or quota.
+- Generated visuals are tracked internally as `GENERATED_VISUAL`. Do not display an AI-specific label or present generated/illustrative material as an archival photograph or direct observation. Use neutral source descriptions where a chapter card needs context.
+- Keep factual claims source-backed; separate observation, processed data, simulation, artist concept and illustrative reconstruction. Preserve existing owner approval gates, free/open-source constraints and no automatic publishing.
