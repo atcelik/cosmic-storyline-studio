@@ -102,11 +102,11 @@ Style changes must identify their scope (current shot, current episode, or futur
 
 1. Confirm the three reference-channel source analyses and consolidate one Style DNA. **DONE:** the owner-approved unified Style DNA is recorded above; the earlier detailed analysis file is still not located.
 2. Audit existing episode/asset schemas and validator extension points. **PARTIAL:** generated-visual provenance was aligned in the PR branch and the multi-AI foundation branch; full manifest/batch schema audit remains.
-3. Define JSON schemas for batch manifests and style configuration. **NEXT:** not implemented. These schemas are the next concrete deliverable because they define how Claude's shot IDs and Gemini's returned files match without manual guessing.
-4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes.
-5. Add a task/approval queue and AI role contracts.
-6. Integrate the Claude/Gemini handoff with explicit human checkpoints.
-7. Pilot on a non-release episode/sample; run repository tests and inspect rendered output.
+3. Define JSON schemas for batch requests, manifests and shared style configuration. **DONE (draft v1.0.0):** request schema, manifest schema, style schema and `config/visual-style.v1.json` are added. They are not yet runtime-validated.
+4. Implement a dry-run asset-batch validator/importer that reuses existing episode paths and source classes. **NEXT.**
+5. Add a task/approval queue and AI role contracts. **PENDING.**
+6. Integrate the Claude/Gemini handoff with explicit human checkpoints. **PENDING; account and shared-folder access not verified.**
+7. Pilot on a non-release episode/sample; run repository tests and inspect rendered output. **PENDING.**
 8. Open a review PR. Do not merge, deploy, upload or publish without explicit owner approval.
 
 ## Status correction — 2026-12-17
@@ -139,5 +139,13 @@ The role split is defined, but the multi-AI system is **not yet operationally co
 
 - On `multi-ai-foundation`, aligned `AGENTS.md`, `docs/MAC_LOCAL.md`, `docs/EPISODE_FORMAT.md`, `docs/VISUAL_STANDARD.md`, `docs/DECISIONS.md`, `config.json`, `scripts/common.py`, `scripts/validate.py`, `scripts/meta.py` and `local/planner.py` with the owner-approved rule: no fixed generated-visual quota, no AI-specific visible label, internal provenance class `GENERATED_VISUAL`.
 - Existing CGI warning (`max_cgi_share`) remains unchanged; it is a separate pre-existing project rule and was not part of the owner's generated-visual quota decision.
-- Open PR #2 (`script-skill`) still contains a 35% AI-image limit and a separate Barış Özcan style mode. It is not aligned with the 2026-12-17 owner-approved unified style and must be reconciled before it can be merged. Its pause/text/source-propagation work and Big Dipper sample are existing work and must be preserved.
+- Open PR #2 (`script-skill`) was revised to the unified Cosmic Storyline identity, with no fixed generated-visual quota or separate creator style mode. It remains open and unmerged; revised tests have not been rerun. Preserve its pause/text/source-propagation work and Big Dipper sample.
 - This checkpoint is documentation/code alignment only. Runtime tests and Mac validation have not been run.
+
+
+## 2026-12-17 visual handoff contract checkpoint
+
+- Added `schemas/visual-batch-request.schema.json`, `schemas/visual-batch-manifest.schema.json` and `schemas/visual-style-config.schema.json` (draft v1.0.0).
+- Added `config/visual-style.v1.json` as the initial structured representation of the owner-approved unified visual identity.
+- Added `docs/AI_VISUAL_HANDOFF.md` describing deterministic shot/asset IDs, batches of 1–5 assets, manifest requirements, SHA-256 verification, safe relative paths, continuity and scientific safeguards.
+- The dry-run validator/importer, task queue, automated handoff, schema validation tests and Mac end-to-end pilot remain unimplemented / not tested.
