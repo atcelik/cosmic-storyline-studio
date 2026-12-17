@@ -173,5 +173,5 @@ The role split is defined, but the multi-AI system is **not yet operationally co
 - The importer validates request, manifest and referenced style config against the checked-in JSON Schemas, then reuses `validate_visual_batch.py` for episode/beat/shot mapping, file integrity and media checks.
 - Added fail-closed safeguards: no replacement of an existing shot visual, no ambiguous multiple generated assets mapped to one shot, no target symlink, SHA-256 recheck after staging, and refusal when the episode/request/manifest changes during processing. Video import requires `ffprobe`.
 - Added regression tests in `tests/test_visual_batch_import.py` and `jsonschema` to Mac/server setup dependencies.
-- **Test edilmedi:** no Mac runtime was available in this session. The importer is authored but not production-verified; run the importer tests and a sample dry-run on the owner's Mac before any real import.
+- Targeted Linux tests on `ai-studio-server`: **13 passed** (`tests/test_visual_batch.py` and `tests/test_visual_batch_import.py`). **Mac runtime test edilmedi.** The importer is not production-verified; run the tests and a sample dry-run on the owner's Mac before any real import.
 - PR review is scoped to `multi-ai-foundation`; no merge, Mac file changes, upload or publication occurred.
