@@ -57,5 +57,5 @@ On the owner's Mac the whole chain runs with `python studio.py all epNN --script
 - Claude authors a `visual-batch-request`; Gemini returns the matching `visual-batch-manifest` and asset files. A batch contains 1–5 assets.
 - Preserve exact episode, beat, shot and asset IDs. Never map assets by filename guessing or array order.
 - Before any import, run `python scripts/validate_visual_batch.py episodes/epNN request.json manifest.json`. This is a dry-run validator; it does not copy files or edit `episode.json`.
-- The validator must pass before a future importer is allowed to map assets. Do not overwrite an approved asset without explicit replacement approval.
+- `scripts/import_visual_batch.py` maps assets only after the validator passes, dry-run by default; `--apply` is required. It refuses any shot that already has a visual (NASA, 3D, AI or approved material) and never overwrites a file. Imported visuals carry `provenance.origin = gemini-import`; the studio never re-searches, replaces or regenerates them. Gemini files are read from the intake folder only, never written to the episode directly.
 - Generated files use internal `GENERATED_VISUAL` provenance. No fixed generated-visual quota and no AI-specific on-screen labels.

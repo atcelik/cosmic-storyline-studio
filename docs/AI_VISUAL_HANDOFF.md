@@ -43,7 +43,7 @@ assets/generated/S003__EP02_S003_A01.webp
 assets/generated/S004__EP02_S004_A01.png
 ```
 
-The manifest's `file` value must be a safe relative path. Absolute paths, parent traversal (`..`), symlinks escaping the episode folder and duplicate destinations are rejected by the future importer.
+The manifest's `file` value must be a safe relative path. Absolute paths, parent traversal (`..`), symlinks escaping the episode folder and duplicate destinations are rejected by the importer.
 
 ## Batch rules
 
@@ -75,7 +75,7 @@ python scripts/validate_visual_batch.py episodes/epNN request.json manifest.json
 
 It checks episode/beat/shot mapping, request/manifest ID coverage, status consistency, safe paths, file existence, byte size, SHA-256, image decoding/dimensions and (when `ffprobe` is available) video metadata. It never copies files or edits `episode.json`. Video metadata is reported as a warning when `ffprobe` is unavailable.
 
-## Acceptance checks for the future importer
+## Acceptance checks for the importer
 
 The importer is not implemented yet. When implemented, it must verify:
 
@@ -118,7 +118,10 @@ python scripts/import_visual_batch.py episodes/epNN request.json manifest.json -
 Import safeguards:
 - A batch must pass schema validation, ID/beat/shot checks, file integrity and media inspection before any write.
 - Generated assets are copied to `assets/generated/{shot_id}__{asset_id}.{ext}`.
-- Existing visual files are never replaced. Existing destination files are reused only when their SHA-256 matches.
+- A shot that already has any visual (NASA, 3D, AI, or an earlier import) is refused. Re-running the same batch reuses the identical file (same SHA-256 and provenance) and leaves the shot unchanged.
+- Imported shots get a clean visual `{type, file, source_class: GENERATED_VISUAL, provenance}`; no leftover search or generation fields.
+- Video clips must be at least as long as their shot; codecs other than h264, hevc, vp9 or av1 are refused.
+- One import at a time per episode (`.visual-import.lock`). A stale lock is reported and must be removed by a person.
 - Multiple generated assets for the same shot are rejected because `episode.json` has one active `visual.file` slot per shot; choose one explicitly before retrying.
 - File staging and episode JSON replacement are atomic where the filesystem supports atomic rename. If a copy or mapping step fails, newly created files are removed and `episode.json` remains unchanged.
 - Concurrent edits to `episode.json`, request or manifest during validation/import are rejected.

@@ -121,3 +121,11 @@
 
 ## 2026-12-17 — script skill transferred to the integration line
 - Script skill (skills/belgesel-senaryo), [PAUSE]/[TEXT] tags, SOURCES propagation and sample scripts were carried over from script-skill into the multi-AI integration branch. Visual policy lines from script-skill were not taken; multi-AI wording is kept (GENERATED_VISUAL, no quota, no AI label).
+
+## 2026-12-17 — integration line: importer safety and studio compatibility
+- Working branch `integration/cs-visual-pipeline` on top of multi-ai-foundation (owner choice). PR #2 features transferred; PR #3 importer hardened before any merge.
+- Studio: AI fallback writes GENERATED_VISUAL; a bundle/ cleanup keeps bundle/gemini (Gemini intake); imported visuals are never re-searched, replaced or regenerated.
+- Planner: [FILE] with AI_GENERATED or an unknown class is an error (no silent REAL_PHOTO).
+- Render: chapter card text "Illustration" for GENERATED_VISUAL; no AI wording on screen.
+- Importer: refuses occupied shots, writes provenance, lock per episode, clip length and codec checks.
+- Not tested on macOS yet. Mac pilot and any merge to mac-local or main need owner approval.
