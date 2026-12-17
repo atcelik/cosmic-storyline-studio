@@ -9,3 +9,5 @@ torch                 # used by Kokoro and the depth model; on Apple Silicon it 
 py4j                  # talks to Gaia Sky (3D shots)
 transformers          # Depth Anything V2 Small for the 2.5D motion of AI images
 pytest
+
+jsonschema>=4.20,<5     # validate Claude/Gemini visual handoff contracts
