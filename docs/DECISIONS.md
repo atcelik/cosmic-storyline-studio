@@ -72,3 +72,12 @@
 - Choose each shot's visual method according to its needs: real imagery, processed data, scientific CGI, original 3D/CGI, artist concept or generated illustrative visual. There is no fixed generated-visual percentage or quota.
 - This decision explicitly supersedes the 2026-12-13 rule requiring an AI-specific source label/disclosure and a 35% generated-visual warning. Generated visuals are tracked internally as `GENERATED_VISUAL`; do not display an AI-specific label or present generated/illustrative material as an archival photograph or direct observation. Use neutral source descriptions where a chapter card needs context.
 - Keep factual claims source-backed; separate observation, processed data, simulation, artist concept and illustrative reconstruction. Preserve existing owner approval gates, free/open-source constraints and no automatic publishing.
+
+
+## 2026-12-17 — Deterministic Claude–Gemini visual handoff
+
+**Decision:** Use versioned JSON contracts for visual requests, Gemini delivery manifests and the shared Cosmic Storyline visual identity. Each requested asset must map to an existing episode shot ID and a unique asset ID. Batches contain 1–5 assets. Delivery manifests record success/failure per asset, relative file path, media metadata and SHA-256. Generated assets retain internal `GENERATED_VISUAL` provenance; no fixed generated-visual quota or AI-specific on-screen label is introduced.
+
+**Reason:** Prevent ambiguous filenames, manual shot matching, silent omissions and continuity loss when visual generation is delegated. Preserve the existing episode schema and Mac renderer rather than creating a parallel production pipeline.
+
+**Scope:** Contract and documentation only. The validator/importer, automated transfer, approval queue and end-to-end runtime verification are future work. No Mac/Gemini/Claude integration was tested.
