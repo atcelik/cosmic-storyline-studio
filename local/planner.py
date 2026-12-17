@@ -18,7 +18,7 @@ Script format (plain text, what you ask ChatGPT for; tags are optional):
                                (filmed in Gaia Sky when it is installed and knows the body, else Blender)
   [GAIASKY: body move]         the same, but always try Gaia Sky first
   [CELESTIA: body move]        the same, but try Celestia first (optional; switch it on in studio.json)
-  [AI: prompt]                 text-to-image + 2.5D camera move (AI_GENERATED, disclosed)
+  [AI: prompt]                 text-to-image + 2.5D camera move (internal provenance only)
   [AI-VIDEO: prompt]           real AI video through ComfyUI (slow; only if switched on in studio.json)
   [FILE: assets/x.jpg]         your own file; add a class after a comma: [FILE: assets/sky.mov, OUR_CGI]
   LANG: tr                     (optional) Turkish narration with a local Piper voice; keep tag words in English
@@ -272,7 +272,7 @@ def plan(text, ep_id, studio, cfg_tts=None):
                     p = arg or (hint or {}).get("image_prompt") or vo
                     if not arg and body and body not in p.lower():
                         p = f"{p} (the subject is {body.title()})"
-                    shot["visual"] = {"type": "still", "source_class": "AI_GENERATED",
+                    shot["visual"] = {"type": "still", "source_class": "GENERATED_VISUAL",
                                       "gen": {"kind": "ai_video" if kind == "AI-VIDEO" else "ai", "prompt": p, "seed": 1000 + n}}
                     used["ai"] += 1
                 elif kind == "FILE":
@@ -280,9 +280,9 @@ def plan(text, ep_id, studio, cfg_tts=None):
                     f = f if f.startswith("assets/") else f"assets/{f}"
                     vid = f.lower().endswith((".mp4", ".mov", ".m4v"))
                     cls = cls.upper() if cls.upper() in ("REAL_PHOTO", "REAL_VIDEO", "PROCESSED_DATA", "SCIENTIFIC_CGI",
-                                                         "ARTIST_CONCEPT", "OUR_CGI", "AI_GENERATED") else ("REAL_VIDEO" if vid else "REAL_PHOTO")
+                                                         "ARTIST_CONCEPT", "OUR_CGI", "GENERATED_VISUAL") else ("REAL_VIDEO" if vid else "REAL_PHOTO")
                     shot["visual"] = {"type": "video" if vid else "still", "file": f, "source_class": cls,
-                                      "credit": "FILL IN: credit" if cls not in ("OUR_CGI", "AI_GENERATED") else "Our own material",
+                                      "credit": "FILL IN: credit" if cls not in ("OUR_CGI", "GENERATED_VISUAL") else "Our own material",
                                       "source_url": "FILL IN: source page", "credit_verified": False}
                     if vid and shots and shots[-1]["visual"].get("file") == f:
                         shot["visual"]["continue"] = True      # same clip as the shot before: pick up where it stopped
